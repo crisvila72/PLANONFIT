@@ -1,1 +1,994 @@
-x
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Nutricional Interactivo | Cristina</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f4',
+                            100: '#e3ebe3',
+                            200: '#c6d8c7',
+                            300: '#9ebc9f',
+                            400: '#749b76',
+                            500: '#537e56',
+                            600: '#406443',
+                            700: '#355037',
+                            800: '#2c412e',
+                            900: '#253627',
+                        },
+                        sand: {
+                            50: '#faf8f5',
+                            100: '#f3efe8',
+                            200: '#e6ddd0',
+                            300: '#d5c5b0',
+                            400: '#c2ab8e',
+                            500: '#b39573',
+                            600: '#a58262',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #faf8f5;
+            color: #253627;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(44, 65, 46, 0.06);
+        }
+        .transition-all-200 {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Ocultar scrollbar en tabs móviles */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+    <!-- App instalable (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#406443">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Plan Cristina">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sage-200 selection:text-sage-900">
+
+    <!-- Notificación Toast (Sustituto limpio de alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:w-80 bg-sage-800 text-white px-4 py-3 rounded-2xl shadow-xl transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-3 pointer-events-none">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-sage-300 shrink-0"></i>
+        <span id="toast-message" class="text-sm font-medium">Acción completada</span>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-sand-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-sage-600 text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="leaf" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-sage-900 tracking-tight leading-tight">Plan Cristina</h1>
+                        <p class="text-xs text-sage-600 font-medium">Recomposición · Sin Fructosa / Sorbitol</p>
+                    </div>
+                </div>
+                <!-- Botón Aleatorio Móvil -->
+                <button onclick="generateRandomMenu()" class="sm:hidden p-2.5 rounded-xl bg-sage-100 text-sage-700 hover:bg-sage-200 active:scale-95 transition-all" title="Menú aleatorio">
+                    <i data-lucide="shuffle" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navegación Principal -->
+            <nav class="flex items-center gap-1.5 bg-sand-100 p-1 rounded-2xl overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('planner')" id="tab-planner" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all">
+                    <i data-lucide="utensils" class="w-4 h-4"></i>
+                    <span>Mi Menú</span>
+                </button>
+                <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                    <span>Resumen</span>
+                </button>
+                <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Semáforo</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Barra Rápida de Hábitos Diarios (Agua + Pasos + Menú Aleatorio) -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Hidratación -->
+            <div class="md:col-span-6 bg-white rounded-3xl p-4 sm:p-5 border border-sand-200 card-shadow flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                            <i data-lucide="droplets" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-sage-900">Hidratación Diaria</h2>
+                            <p class="text-xs text-sage-500">Meta: 2 L base + 1 L entreno (3 L)</p>
+                        </div>
+                    </div>
+                    <span id="water-counter-text" class="text-sm font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full">0.0 / 3.0 L</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap" id="water-glasses">
+                    <!-- Generado por JS: 12 vasos de 250ml = 3L -->
+                </div>
+            </div>
+
+            <!-- Objetivo NEAT / Pasos -->
+            <div class="md:col-span-6 bg-white rounded-3xl p-4 sm:p-5 border border-sand-200 card-shadow flex flex-col justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="footprints" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-sage-900">Actividad NEAT (Pasos)</h2>
+                            <p class="text-xs text-sage-500">Objetivo medio: 10.000 pasos/día</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleStepsGoal()" id="steps-btn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-sand-300 text-sage-700 hover:bg-sage-50 transition-all flex items-center gap-1.5">
+                        <i data-lucide="circle" class="w-3.5 h-3.5"></i>
+                        <span>Marcar 10k</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <input type="range" id="steps-slider" min="0" max="15000" step="500" value="6000" oninput="updateSteps(this.value)" class="w-full accent-sage-600 h-2 bg-sand-200 rounded-lg cursor-pointer">
+                    <span id="steps-value" class="text-xs font-bold text-sage-800 w-20 text-right shrink-0">6.000 pasos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 1: PLANIFICADOR DE MENÚ INTERCAMBIABLE -->
+        <div id="view-planner" class="space-y-5">
+            <!-- Barra de controles superiores -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-sage-100/70 border border-sage-200 rounded-2xl px-4 py-3">
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-sage-800">
+                    <i data-lucide="info" class="w-4 h-4 text-sage-600 shrink-0"></i>
+                    <span><strong>Regla de oro:</strong> El orden de las comidas no altera el resultado. Puedes mover bloques o intercambiar Comida y Cena.</span>
+                </div>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="swapLunchDinner()" class="px-3.5 py-2 rounded-xl bg-white text-sage-800 border border-sage-200 hover:bg-sage-50 text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all">
+                        <i data-lucide="arrow-up-down" class="w-3.5 h-3.5 text-sage-600"></i>
+                        <span>Intercambiar Comida ↔ Cena</span>
+                    </button>
+                    <button onclick="generateRandomMenu()" class="hidden sm:flex px-3.5 py-2 rounded-xl bg-sage-600 text-white hover:bg-sage-700 text-xs font-semibold items-center gap-1.5 shadow-sm active:scale-95 transition-all">
+                        <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                        <span>Menú Aleatorio</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Contenedor Dinámico de las 4 Comidas del Día -->
+            <div id="meals-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Se renderiza dinámicamente mediante JavaScript -->
+            </div>
+        </div>
+
+        <!-- VISTA 2: RESUMEN DEL DÍA Y LISTA -->
+        <div id="view-summary" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-sand-200">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Planificación del día</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-sage-900 mt-0.5">Resumen de Pesajes e Ingredientes</h2>
+                        <p class="text-xs sm:text-sm text-sage-600 mt-1">Recuerda: Todos los alimentos se pesan <strong>en crudo</strong>, excepto las legumbres (ya cocidas).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyMenuToClipboard()" class="px-4 py-2.5 rounded-2xl bg-sage-600 text-white hover:bg-sage-700 text-sm font-semibold flex items-center gap-2 shadow-sm active:scale-95 transition-all">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copiar Menú</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista detallada del día -->
+                <div id="summary-content" class="py-5 space-y-6">
+                    <!-- Generado dinámicamente -->
+                </div>
+
+                <!-- Recordatorio Pre-Entreno -->
+                <div class="bg-sand-100 rounded-2xl p-4 flex items-start gap-3 border border-sand-200">
+                    <i data-lucide="clock" class="w-5 h-5 text-sand-600 shrink-0 mt-0.5"></i>
+                    <div class="text-xs sm:text-sm text-sage-800">
+                        <p class="font-semibold">Timing de Entrenamiento de Fuerza:</p>
+                        <p class="text-sage-600 mt-0.5">Deja pasar entre <strong>1h y 1h 30min</strong> entre tu comida/snack pre-entreno y la sesión de entrenamiento para evitar pesadez digestiva y mejorar el rendimiento.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 3: SEMÁFORO DIGESTIVO (FRUCTOSA Y SORBITOL) -->
+        <div id="view-guide" class="hidden space-y-5">
+            <!-- Alerta Edulcorantes -->
+            <div class="bg-rose-50 border border-rose-200 rounded-3xl p-5 flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-rose-950">Atención: Prohibidos productos "Zero", "Light" y "Sin Azúcar"</h3>
+                    <p class="text-xs sm:text-sm text-rose-800 mt-1 leading-relaxed">
+                        Aunque en dietas estándar se permiten refrescos zero, boleros o salsas zero, con tu <strong>intolerancia al sorbitol y fructosa</strong> debes evitarlos por completo. Contienen polialcoholes (E-420 sorbitol, maltitol, xilitol) y jarabes que provocan gases, distensión abdominal e inflamación. Revisa siempre las etiquetas.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Columna VERDE: Permitidos -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200 card-shadow space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-sand-100">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-sage-900">Alimentos Bien Tolerados</h3>
+                            <p class="text-xs text-sage-500">Bajos en fructosa y libres de sorbitol</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <h4 class="font-semibold text-sage-800 text-xs uppercase tracking-wider mb-1">Frutas (en porciones moderadas)</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Fresas, frambuesas, arándanos, moras, kiwi, mandarina, naranja y plátano (no muy maduro).</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-sage-800 text-xs uppercase tracking-wider mb-1">Verduras y Hortalizas</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Espinacas, acelgas, calabacín, berenjena, zanahoria, judías verdes, pepino, lechuga, pimiento y tomate natural.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-sage-800 text-xs uppercase tracking-wider mb-1">Cereales y Panes</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Pan de trigo sarraceno, copos/harina de avena, arroz blanco/integral, patata, quinoa y pasta sin gluten.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-sage-800 text-xs uppercase tracking-wider mb-1">Extras y Bebidas</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Agua natural, café solo, infusiones naturales (manzanilla, menta, jengibre), chocolate >85% cacao, frutos secos al natural y crema de cacahuete 100%.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna ROJA: Evitar -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-rose-100 card-shadow space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-sand-100">
+                        <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-sage-900">Evitar o Limitar Mucho</h3>
+                            <p class="text-xs text-sage-500">Alto contenido en fructosa o sorbitol</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <h4 class="font-semibold text-rose-900 text-xs uppercase tracking-wider mb-1">Frutas Conflictivas</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Manzana, pera, cerezas, ciruelas, mango, sandía, melocotón, albaricoque y frutas desecadas (pasas, orejones, dátiles).</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-rose-900 text-xs uppercase tracking-wider mb-1">Verduras Altas en Fructosa</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Espárragos, alcachofas, cebolla, ajo en grandes cantidades, puerro (parte blanca) y remolacha.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-rose-900 text-xs uppercase tracking-wider mb-1">Endulzantes y Procesados</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Miel, sirope de agave, azúcar de mesa, chicles o caramelos "sin azúcar", mermeladas light, caldos industriales y salsas comerciales.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-rose-900 text-xs uppercase tracking-wider mb-1">Embutidos Procesados</h4>
+                            <p class="text-sage-600 text-xs sm:text-sm">Fiambres de pavo/pollo de baja calidad (<85% carne) porque suelen llevar dextrosa, fructosa o sorbitol añadido.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer discreto -->
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-sage-500">
+        Plan nutricional adaptado para recomposición corporal · Tus elecciones se guardan automáticamente en este dispositivo.
+    </footer>
+
+    <script>
+        // ==========================================
+        // BASE DE DATOS DEL PLAN NUTRICIONAL
+        // ==========================================
+        const PLAN_DATA = {
+            breakfasts: [
+                {
+                    id: 'b_tortitas',
+                    category: 'Dulce',
+                    name: 'Tortitas de avena proteicas',
+                    items: [
+                        'Harina o copos de avena (40 g)',
+                        '2 Huevos enteros + claras (180 g)',
+                        'Leche semi/sin lactosa (200 ml - 1 vaso)',
+                        'Crema de cacahuete 100% o frutos secos (10 g)',
+                        '1 pieza de fruta tolerada (fresas, kiwi o arándanos)'
+                    ]
+                },
+                {
+                    id: 'b_yogur',
+                    category: 'Dulce',
+                    name: 'Queso fresco batido o yogur proteico con cereales',
+                    items: [
+                        'Queso fresco batido o yogur + prot natural (250 g)',
+                        'Corn flakes / cereales sin azúcar ni sorbitol (35 g)',
+                        'Frutos secos naturales o crema cacahuete (20 g)',
+                        '1 pieza de fruta tolerada (arándanos, frambuesas o fresas)'
+                    ]
+                },
+                {
+                    id: 'b_torrijas',
+                    category: 'Dulce',
+                    name: 'Tostadas francesas o "torrijas fit"',
+                    items: [
+                        'Pan de trigo sarraceno (55 g)',
+                        '2 Huevos enteros + claras (180 g)',
+                        'Frutos secos o crema de cacahuete 100% (10 g)',
+                        'Canela al gusto + 1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 'b_cereales_whey',
+                    category: 'Dulce',
+                    name: 'Cereales con leche y proteína Whey',
+                    items: [
+                        'Corn flakes / cereales sin azúcar (35 g)',
+                        'Leche semi/sin lactosa (200 ml)',
+                        'Proteína Whey aislada sin polialcoholes (20 g)',
+                        'Frutos secos naturales (20 g) + 1 fruta tolerada'
+                    ]
+                },
+                {
+                    id: 'b_tostadas_huevo',
+                    category: 'Salado',
+                    name: 'Pan de trigo sarraceno con huevos o tortilla',
+                    items: [
+                        'Pan de trigo sarraceno (55 g)',
+                        '2 Huevos enteros + claras (180 g)',
+                        'Queso curado o semicurado (10 g)',
+                        'Tomate natural / espinacas al gusto + 1 fruta tolerada'
+                    ]
+                },
+                {
+                    id: 'b_bocadillo_pavo',
+                    category: 'Salado',
+                    name: 'Bocadillo de pavo/pollo (>90%) con aguacate',
+                    items: [
+                        'Pan de trigo sarraceno (55 g)',
+                        'Pechuga de pavo o pollo natural >90% carne (100 g)',
+                        'Aguacate natural machacado (60 g - evitar guacamole comercial)',
+                        '1 pieza de fruta tolerada (mandarina o kiwi)'
+                    ]
+                },
+                {
+                    id: 'b_jamon_aguacate',
+                    category: 'Salado',
+                    name: 'Tostadas con jamón serrano y aguacate',
+                    items: [
+                        'Pan de trigo sarraceno (55 g)',
+                        'Jamón serrano (70 g)',
+                        'Aguacate natural (40 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 'b_sandwich_mixto',
+                    category: 'Salado',
+                    name: 'Sándwich mixto de pollo o pavo',
+                    items: [
+                        'Pan de trigo sarraceno (55 g)',
+                        'Pechuga de pavo o pollo >90% carne (100 g)',
+                        'Queso en lonchas (30 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 'b_batido_avena',
+                    category: 'Rápido',
+                    name: 'Batido de avena con proteína',
+                    items: [
+                        'Harina de avena (40 g)',
+                        'Proteína Whey aislada (25 g)',
+                        'Frutos secos o crema de cacahuete (20 g)',
+                        '1 plátano pequeño o fresas'
+                    ]
+                },
+                {
+                    id: 'b_crema_arroz',
+                    category: 'Rápido',
+                    name: 'Papilla o crema de arroz con proteína',
+                    items: [
+                        'Crema o papilla de arroz (30 g)',
+                        'Proteína Whey aislada (25 g)',
+                        'Frutos secos o crema de cacahuete (20 g)',
+                        '1 pieza de fruta tolerada (arándanos o plátano)'
+                    ]
+                }
+            ],
+            proteins: [
+                { id: 'p_pollo', name: 'Pechuga de pollo', grams: '150 g', oily: false },
+                { id: 'p_pavo', name: 'Pechuga de pavo', grams: '140 g', oily: false },
+                { id: 'p_merluza', name: 'Merluza', grams: '160 g', oily: false },
+                { id: 'p_lubina', name: 'Lubina', grams: '185 g', oily: false },
+                { id: 'p_sepia', name: 'Sepia', grams: '210 g', oily: false },
+                { id: 'p_calamar', name: 'Calamar', grams: '310 g', oily: false },
+                { id: 'p_gambas', name: 'Gambas peladas', grams: '235 g', oily: false },
+                { id: 'p_atun', name: 'Atún claro al natural', grams: '190 g', oily: false },
+                { id: 'p_mejillones', name: 'Mejillones al natural', grams: '170 g', oily: false },
+                { id: 'p_ternera_filete', name: 'Filete de ternera', grams: '125 g', oily: false },
+                { id: 'p_ternera_picada', name: 'Carne picada de ternera magra', grams: '160 g', oily: false },
+                { id: 'p_cerdo', name: 'Lomo de cerdo', grams: '165 g', oily: false },
+                { id: 'p_hamburguesa', name: 'Hamburguesa de pollo limpia', grams: '170 g', oily: false },
+                { id: 'p_huevos', name: 'Huevos enteros + claras', grams: '2 huevos + 150 g claras', oily: false },
+                { id: 'p_salmon', name: 'Salmón fresco', grams: '150 g', oily: true },
+                { id: 'p_salmon_ahumado', name: 'Salmón ahumado', grams: '140 g', oily: true },
+                { id: 'p_caballa', name: 'Caballa en aceite (muy escurrida)', grams: '125 g', oily: true },
+                { id: 'p_sardinas', name: 'Sardinas en aceite (muy escurridas)', grams: '160 g', oily: true }
+            ],
+            carbs: [
+                { id: 'c_patata', name: 'Patata (cocida / asada / airfryer)', grams: '230 g' },
+                { id: 'c_arroz_int', name: 'Arroz integral o basmati (en crudo)', grams: '50 g' },
+                { id: 'c_pasta_sarraceno', name: 'Pasta de trigo sarraceno o integral (en crudo)', grams: '55 g' },
+                { id: 'c_pan_sarraceno', name: 'Pan de trigo sarraceno', grams: '80 g' },
+                { id: 'c_fajitas', name: 'Fajitas sin gluten (maíz / trigo sarraceno)', grams: '65 g' },
+                { id: 'c_legumbres', name: 'Legumbres cocidas (muy bien lavadas)', grams: '100 g' },
+                { id: 'c_boniato', name: 'Boniato (probar tolerancia)', grams: '150 g' },
+                { id: 'c_quinoa', name: 'Quinoa (en crudo)', grams: '50 g' },
+                { id: 'c_gnocchis', name: 'Gnocchis de patata', grams: '95 g' }
+            ],
+            snacks: [
+                {
+                    id: 's_yogur_choco',
+                    category: 'Dulce',
+                    name: 'Yogur proteico / QFB con frutos secos o choco >85%',
+                    items: [
+                        'Queso fresco batido o yogur proteico natural (250 g)',
+                        'Corn flakes sin azúcar (20 g)',
+                        'Frutos secos naturales o chocolate >85% cacao (20 g)',
+                        '1 pieza de fruta tolerada (fresas, kiwi o arándanos)'
+                    ]
+                },
+                {
+                    id: 's_tortitas',
+                    category: 'Dulce',
+                    name: 'Tortitas rápidas de avena y claras',
+                    items: [
+                        'Harina o copos de avena (30 g)',
+                        '1 Huevo entero + claras (180 g)',
+                        'Chocolate >85% cacao o frutos secos (10 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 's_cereales_whey',
+                    category: 'Dulce',
+                    name: 'Bol de cereales con proteína Whey',
+                    items: [
+                        'Corn flakes sin azúcar (20 g)',
+                        'Proteína Whey aislada (25 g)',
+                        'Frutos secos o chocolate >85% (20 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 's_bocadillo_pavo',
+                    category: 'Salado',
+                    name: 'Tostadas de trigo sarraceno con pavo/pollo y queso',
+                    items: [
+                        'Pan de trigo sarraceno (35 g)',
+                        'Pechuga de pavo o pollo >90% carne (100 g)',
+                        'Queso en lonchas (30 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 's_tortilla',
+                    category: 'Salado',
+                    name: 'Pan de trigo sarraceno con tortilla y queso',
+                    items: [
+                        'Pan de trigo sarraceno (35 g)',
+                        '1 Huevo entero + claras (180 g)',
+                        'Queso (30 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                },
+                {
+                    id: 's_jamon',
+                    category: 'Salado',
+                    name: 'Tostadas con jamón serrano y aguacate',
+                    items: [
+                        'Pan de trigo sarraceno (35 g)',
+                        'Jamón serrano (70 g)',
+                        'Aguacate natural (40 g)',
+                        '1 pieza de fruta tolerada'
+                    ]
+                }
+            ]
+        };
+
+        // ==========================================
+        // ESTADO DE LA APLICACIÓN (Con LocalStorage)
+        // ==========================================
+        const DEFAULT_STATE = {
+            mealOrder: ['breakfast', 'lunch', 'snack', 'dinner'],
+            selections: {
+                breakfast: 'b_tortitas',
+                lunch: { protein: 'p_pollo', carb: 'c_patata' },
+                snack: 's_yogur_choco',
+                dinner: { protein: 'p_merluza', carb: 'c_arroz_int' }
+            },
+            waterGlasses: 0, // 0 a 12 (cada vaso = 250ml)
+            steps: 6000
+        };
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('cristina_nutrition_plan_v1');
+                if (saved) {
+                    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.warn('No se pudo cargar el estado guardado:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('cristina_nutrition_plan_v1', JSON.stringify(appState));
+            } catch (e) {
+                console.warn('No se pudo guardar el estado:', e);
+            }
+        }
+
+        // ==========================================
+        // FUNCIONES DE INTERFAZ Y RENDERIZADO
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        function switchTab(tabName) {
+            const views = ['planner', 'summary', 'guide'];
+            views.forEach(v => {
+                const viewEl = document.getElementById(`view-${v}`);
+                const tabEl = document.getElementById(`tab-${v}`);
+                if (v === tabName) {
+                    viewEl.classList.remove('hidden');
+                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all';
+                } else {
+                    viewEl.classList.add('hidden');
+                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all';
+                }
+            });
+
+            if (tabName === 'summary') {
+                renderSummary();
+            }
+            lucide.createIcons();
+        }
+
+        // Renderizado de Vasos de Agua
+        function renderWater() {
+            const container = document.getElementById('water-glasses');
+            const textEl = document.getElementById('water-counter-text');
+            const liters = (appState.waterGlasses * 0.25).toFixed(2);
+            textEl.textContent = `${liters} / 3.00 L`;
+
+            let html = '';
+            for (let i = 1; i <= 12; i++) {
+                const filled = i <= appState.waterGlasses;
+                const isWorkoutZone = i > 8; // Últimos 4 vasos = 1L entreno
+                html += `
+                    <button onclick="setWater(${i})" title="${i * 250} ml ${isWorkoutZone ? '(Entreno)' : ''}"
+                        class="w-7 h-8 rounded-lg flex items-center justify-center transition-all active:scale-90 border ${
+                            filled
+                                ? 'bg-sky-500 border-sky-500 text-white shadow-xs'
+                                : isWorkoutZone
+                                    ? 'bg-sky-50/50 border-dashed border-sky-300 text-sky-400 hover:bg-sky-100'
+                                    : 'bg-sand-50 border-sand-200 text-sand-400 hover:bg-sand-100'
+                        }">
+                        <i data-lucide="cup-soda" class="w-4 h-4"></i>
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function setWater(count) {
+            if (appState.waterGlasses === count) {
+                appState.waterGlasses = count - 1;
+            } else {
+                appState.waterGlasses = count;
+            }
+            saveState();
+            renderWater();
+            if (appState.waterGlasses === 12) {
+                showToast('¡Objetivo de 3L de hidratación completado!');
+            }
+        }
+
+        // Renderizado de Pasos
+        function renderSteps() {
+            const slider = document.getElementById('steps-slider');
+            const valEl = document.getElementById('steps-value');
+            const btn = document.getElementById('steps-btn');
+
+            slider.value = appState.steps;
+            valEl.textContent = `${appState.steps.toLocaleString('es-ES')} pasos`;
+
+            if (appState.steps >= 10000) {
+                btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage-600 text-white border border-sage-600 transition-all flex items-center gap-1.5 shadow-xs';
+                btn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>¡10k Logrados!</span>`;
+            } else {
+                btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border border-sand-300 text-sage-700 hover:bg-sage-50 transition-all flex items-center gap-1.5';
+                btn.innerHTML = `<i data-lucide="circle" class="w-3.5 h-3.5"></i><span>Marcar 10k</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateSteps(val) {
+            appState.steps = parseInt(val, 10);
+            saveState();
+            renderSteps();
+        }
+
+        function toggleStepsGoal() {
+            appState.steps = appState.steps >= 10000 ? 6000 : 10000;
+            saveState();
+            renderSteps();
+            if (appState.steps >= 10000) {
+                showToast('¡Genial! Objetivo diario de 10.000 pasos alcanzado.');
+            }
+        }
+
+        // ==========================================
+        // RENDERIZADO DE TARJETAS DE COMIDA
+        // ==========================================
+        const MEAL_META = {
+            breakfast: { title: 'Desayuno', badge: 'Toma 1', icon: 'sunrise', accent: 'bg-amber-100 text-amber-700' },
+            lunch: { title: 'Comida', badge: 'Plato Principal', icon: 'sun', accent: 'bg-sage-100 text-sage-700' },
+            snack: { title: 'Snack / Merienda', badge: 'Pre / Post Entreno', icon: 'coffee', accent: 'bg-orange-100 text-orange-700' },
+            dinner: { title: 'Cena', badge: 'Plato Principal', icon: 'moon', accent: 'bg-indigo-100 text-indigo-700' }
+        };
+
+        function renderMeals() {
+            const container = document.getElementById('meals-container');
+            container.innerHTML = '';
+
+            appState.mealOrder.forEach((mealKey, index) => {
+                const meta = MEAL_META[mealKey];
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl p-5 sm:p-6 border border-sand-200 card-shadow flex flex-col justify-between gap-4 transition-all';
+
+                // Cabecera de la tarjeta con botones de reordenar
+                let headerHtml = `
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-sand-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-2xl ${meta.accent} flex items-center justify-center shrink-0">
+                                <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-sage-500">Orden #${index + 1}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-sand-100 text-sage-700 font-medium">${meta.badge}</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-sage-900">${meta.title}</h3>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="moveMeal(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Subir orden"
+                                class="p-2 rounded-xl border border-sand-200 text-sage-600 hover:bg-sand-50 disabled:opacity-30 disabled:pointer-events-none transition-all">
+                                <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="moveMeal(${index}, 1)" ${index === appState.mealOrder.length - 1 ? 'disabled' : ''} title="Bajar orden"
+                                class="p-2 rounded-xl border border-sand-200 text-sage-600 hover:bg-sand-50 disabled:opacity-30 disabled:pointer-events-none transition-all">
+                                <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Cuerpo según tipo de comida
+                let bodyHtml = '';
+                if (mealKey === 'breakfast' || mealKey === 'snack') {
+                    const list = mealKey === 'breakfast' ? PLAN_DATA.breakfasts : PLAN_DATA.snacks;
+                    const selectedId = appState.selections[mealKey];
+                    const selectedObj = list.find(item => item.id === selectedId) || list[0];
+
+                    // Agrupar opciones por categoría en el select
+                    const categories = [...new Set(list.map(i => i.category))];
+                    let optionsHtml = '';
+                    categories.forEach(cat => {
+                        optionsHtml += `<optgroup label="Opciones ${cat}s">`;
+                        list.filter(i => i.category === cat).forEach(opt => {
+                            optionsHtml += `<option value="${opt.id}" ${opt.id === selectedObj.id ? 'selected' : ''}>[${opt.category}] ${opt.name}</option>`;
+                        });
+                        optionsHtml += `</optgroup>`;
+                    });
+
+                    bodyHtml = `
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-sage-700 mb-1.5">Elige una opción:</label>
+                                <select onchange="updateSingleMeal('${mealKey}', this.value)"
+                                    class="w-full rounded-2xl border border-sand-300 bg-sand-50/70 px-3.5 py-2.5 text-sm font-medium text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white transition-all cursor-pointer">
+                                    ${optionsHtml}
+                                </select>
+                            </div>
+                            <div class="bg-sage-50/70 rounded-2xl p-4 border border-sage-100 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-sage-800 uppercase tracking-wider">Ingredientes exactos:</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white text-sage-700 border border-sage-200">${selectedObj.category}</span>
+                                </div>
+                                <ul class="space-y-1.5 pt-1">
+                                    ${selectedObj.items.map(item => `
+                                        <li class="flex items-start gap-2 text-xs sm:text-sm text-sage-800">
+                                            <i data-lucide="check" class="w-4 h-4 text-sage-600 shrink-0 mt-0.5"></i>
+                                            <span>${item}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Comida o Cena (Constructor Modular)
+                    const current = appState.selections[mealKey];
+                    const protObj = PLAN_DATA.proteins.find(p => p.id === current.protein) || PLAN_DATA.proteins[0];
+                    const carbObj = PLAN_DATA.carbs.find(c => c.id === current.carb) || PLAN_DATA.carbs[0];
+
+                    bodyHtml = `
+                        <div class="space-y-3.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-sage-700 mb-1">1. Fuente de Proteína:</label>
+                                    <select onchange="updateModularMeal('${mealKey}', 'protein', this.value)"
+                                        class="w-full rounded-2xl border border-sand-300 bg-sand-50/70 px-3 py-2.5 text-sm font-medium text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white transition-all cursor-pointer">
+                                        ${PLAN_DATA.proteins.map(p => `
+                                            <option value="${p.id}" ${p.id === protObj.id ? 'selected' : ''}>${p.name} (${p.grams})</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-sage-700 mb-1">2. Hidrato de Carbono:</label>
+                                    <select onchange="updateModularMeal('${mealKey}', 'carb', this.value)"
+                                        class="w-full rounded-2xl border border-sand-300 bg-sand-50/70 px-3 py-2.5 text-sm font-medium text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white transition-all cursor-pointer">
+                                        ${PLAN_DATA.carbs.map(c => `
+                                            <option value="${c.id}" ${c.id === carbObj.id ? 'selected' : ''}>${c.name} (${c.grams})</option>
+                                        `).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Resumen Visual del Plato -->
+                            <div class="bg-sage-50/70 rounded-2xl p-4 border border-sage-100 space-y-2">
+                                <span class="text-xs font-bold text-sage-800 uppercase tracking-wider block">Tu plato combinado:</span>
+                                <ul class="space-y-1.5 text-xs sm:text-sm text-sage-800">
+                                    <li class="flex items-center justify-between">
+                                        <span class="flex items-center gap-2"><i data-lucide="beef" class="w-4 h-4 text-sage-600"></i> ${protObj.name}</span>
+                                        <strong class="text-sage-900 bg-white px-2 py-0.5 rounded-lg border border-sage-200">${protObj.grams}</strong>
+                                    </li>
+                                    <li class="flex items-center justify-between">
+                                        <span class="flex items-center gap-2"><i data-lucide="wheat" class="w-4 h-4 text-sage-600"></i> ${carbObj.name}</span>
+                                        <strong class="text-sage-900 bg-white px-2 py-0.5 rounded-lg border border-sage-200">${carbObj.grams}</strong>
+                                    </li>
+                                    <li class="flex items-center justify-between">
+                                        <span class="flex items-center gap-2"><i data-lucide="salad" class="w-4 h-4 text-sage-600"></i> Verduras toleradas</span>
+                                        <span class="text-xs font-medium text-sage-600">Al gusto (sin pesar)</span>
+                                    </li>
+                                    <li class="flex items-center justify-between pt-1 border-t border-sage-200/60">
+                                        <span class="flex items-center gap-2"><i data-lucide="droplet" class="w-4 h-4 text-amber-600"></i> Aceite de Oliva Virgen Extra</span>
+                                        ${protObj.oily
+                                            ? `<span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-lg">0 g (Omitir por pescado azul)</span>`
+                                            : `<strong class="text-sage-900 bg-white px-2 py-0.5 rounded-lg border border-sage-200">10 g (1 cda)</strong>`
+                                        }
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = headerHtml + bodyHtml;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // ACCIONES DE INTERCAMBIO Y ACTUALIZACIÓN
+        // ==========================================
+        function updateSingleMeal(mealKey, value) {
+            appState.selections[mealKey] = value;
+            saveState();
+            renderMeals();
+        }
+
+        function updateModularMeal(mealKey, macro, value) {
+            appState.selections[mealKey][macro] = value;
+            saveState();
+            renderMeals();
+        }
+
+        function moveMeal(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= appState.mealOrder.length) return;
+            const temp = appState.mealOrder[index];
+            appState.mealOrder[index] = appState.mealOrder[newIndex];
+            appState.mealOrder[newIndex] = temp;
+            saveState();
+            renderMeals();
+            showToast('Orden de comidas actualizado');
+        }
+
+        function swapLunchDinner() {
+            const lunchIdx = appState.mealOrder.indexOf('lunch');
+            const dinnerIdx = appState.mealOrder.indexOf('dinner');
+            if (lunchIdx !== -1 && dinnerIdx !== -1) {
+                appState.mealOrder[lunchIdx] = 'dinner';
+                appState.mealOrder[dinnerIdx] = 'lunch';
+                saveState();
+                renderMeals();
+                showToast('Comida y Cena intercambiadas');
+            }
+        }
+
+        function generateRandomMenu() {
+            const randItem = arr => arr[Math.floor(Math.random() * arr.length)];
+            appState.selections.breakfast = randItem(PLAN_DATA.breakfasts).id;
+            appState.selections.snack = randItem(PLAN_DATA.snacks).id;
+            appState.selections.lunch = {
+                protein: randItem(PLAN_DATA.proteins).id,
+                carb: randItem(PLAN_DATA.carbs).id
+            };
+            appState.selections.dinner = {
+                protein: randItem(PLAN_DATA.proteins).id,
+                carb: randItem(PLAN_DATA.carbs).id
+            };
+            saveState();
+            renderMeals();
+            if (!document.getElementById('view-summary').classList.contains('hidden')) {
+                renderSummary();
+            }
+            showToast('¡Nuevo menú diario generado!');
+        }
+
+        // ==========================================
+        // RESUMEN Y COPIADO AL PORTAPAPELES
+        // ==========================================
+        function buildSummaryData() {
+            return appState.mealOrder.map((mealKey, idx) => {
+                const meta = MEAL_META[mealKey];
+                if (mealKey === 'breakfast' || mealKey === 'snack') {
+                    const list = mealKey === 'breakfast' ? PLAN_DATA.breakfasts : PLAN_DATA.snacks;
+                    const obj = list.find(i => i.id === appState.selections[mealKey]) || list[0];
+                    return {
+                        order: idx + 1,
+                        title: meta.title,
+                        subtitle: obj.name,
+                        lines: obj.items
+                    };
+                } else {
+                    const sel = appState.selections[mealKey];
+                    const prot = PLAN_DATA.proteins.find(p => p.id === sel.protein) || PLAN_DATA.proteins[0];
+                    const carb = PLAN_DATA.carbs.find(c => c.id === sel.carb) || PLAN_DATA.carbs[0];
+                    return {
+                        order: idx + 1,
+                        title: meta.title,
+                        subtitle: `${prot.name} con ${carb.name}`,
+                        lines: [
+                            `${prot.name}: ${prot.grams}`,
+                            `${carb.name}: ${carb.grams}`,
+                            `Verduras bajas en fructosa: al gusto`,
+                            prot.oily ? `Aceite de oliva: Omitir (ya incluido en pescado azul)` : `Aceite de oliva virgen extra: 10 g`
+                        ]
+                    };
+                }
+            });
+        }
+
+        function renderSummary() {
+            const container = document.getElementById('summary-content');
+            const summaryList = buildSummaryData();
+
+            container.innerHTML = summaryList.map(block => `
+                <div class="border-l-4 border-sage-500 pl-4 py-1 space-y-1.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-sage-100 text-sage-800">${block.order}. ${block.title}</span>
+                        <h3 class="text-base font-bold text-sage-900">${block.subtitle}</h3>
+                    </div>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                        ${block.lines.map(line => `
+                            <li class="text-xs sm:text-sm text-sage-700 flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sage-400 shrink-0"></span>
+                                <span>${line}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        function copyMenuToClipboard() {
+            const summaryList = buildSummaryData();
+            let text = `🥗 MENÚ DEL DÍA - PLAN CRISTINA\n`;
+            text += `(Pesos en crudo salvo legumbres cocidas · Sin fructosa/sorbitol)\n\n`;
+
+            summaryList.forEach(block => {
+                text += `${block.order}. ${block.title.toUpperCase()}: ${block.subtitle}\n`;
+                block.lines.forEach(l => {
+                    text += `   • ${l}\n`;
+                });
+                text += `\n`;
+            });
+
+            text += `💧 Agua objetivo: 2L + 1L entreno | 👟 Pasos: 10.000/día`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Menú copiado al portapapeles');
+            } catch (err) {
+                showToast('No se pudo copiar el menú');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            renderWater();
+            renderSteps();
+            renderMeals();
+        });
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+        }
+    </script>
+</body>
+</html>
