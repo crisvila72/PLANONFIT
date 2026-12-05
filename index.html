@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plan Nutricional Interactivo | Cristina</title>
     <meta name="theme-color" content="#406443">
-    <meta name="description" content="Plan nutricional interactivo: menú intercambiable, hidratación y pasos.">
+    <meta name="description" content="Plan nutricional interactivo: menú intercambiable, hidratación, pasos y entrenamiento.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -45,18 +45,22 @@
             </div>
 
             <!-- Navegación Principal -->
-            <nav class="flex items-center gap-1.5 bg-sand-100 p-1 rounded-2xl overflow-x-auto no-scrollbar">
-                <button onclick="switchTab('planner')" id="tab-planner" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all">
-                    <i data-lucide="utensils" class="w-4 h-4"></i>
-                    <span>Mi Menú</span>
+            <nav class="flex items-center gap-1 sm:gap-1.5 bg-sand-100 p-1 rounded-2xl overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('planner')" id="tab-planner" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all">
+                    <i data-lucide="utensils" class="w-4 h-4 hidden sm:block"></i>
+                    <span>Menú</span>
                 </button>
-                <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
-                    <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 hidden sm:block"></i>
                     <span>Resumen</span>
                 </button>
-                <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                    <i data-lucide="shield-check" class="w-4 h-4 hidden sm:block"></i>
                     <span>Semáforo</span>
+                </button>
+                <button onclick="switchTab('training')" id="tab-training" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                    <i data-lucide="dumbbell" class="w-4 h-4 hidden sm:block"></i>
+                    <span>Entreno</span>
                 </button>
             </nav>
         </div>
@@ -265,6 +269,41 @@
             </div>
         </div>
 
+        <!-- VISTA 4: ENTRENAMIENTO -->
+        <div id="view-training" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-sage-900">Plan de readaptación</h2>
+                        <p class="text-xs text-sage-500">Avanza de fase solo con el visto bueno de tu médico o fisio</p>
+                    </div>
+                </div>
+                <div id="training-phases" class="grid grid-cols-3 gap-1.5 bg-sand-100 p-1 rounded-2xl"></div>
+                <p id="training-phase-info" class="text-xs sm:text-sm text-sage-600 leading-relaxed"></p>
+                <div id="training-days" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+            </div>
+
+            <div id="training-content" class="space-y-3"></div>
+
+            <div class="bg-sand-100 rounded-2xl p-4 flex items-start gap-3 border border-sand-200">
+                <i data-lucide="info" class="w-5 h-5 text-sand-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs sm:text-sm text-sage-800 space-y-1">
+                    <p class="font-semibold">Reglas de todas las sesiones</p>
+                    <p class="text-sage-600">Espalda neutra y apoyada; nada de doblar, girar ni cargar peso sobre los hombros. Sin llegar al fallo: RIR = repeticiones que te quedan en reserva. Molestia máxima 2-3 sobre 10, y que al día siguiente no estés peor; si lo estás, repite la semana anterior. Coge y deja las mancuernas flexionando caderas y rodillas.</p>
+                </div>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+                <div class="text-xs sm:text-sm text-rose-900 space-y-1">
+                    <p class="font-semibold">Para y avisa a tu médico si notas</p>
+                    <p class="text-rose-800">Dolor que baja por la pierna, hormigueo, entumecimiento o pérdida de fuerza; cambios al orinar o adormecimiento en la zona genital (urgencia); fiebre; o dolor que va a más cada semana o te despierta por la noche.</p>
+                </div>
+            </div>
+        </div>
     </main>
 
     <!-- Footer discreto -->
@@ -576,22 +615,205 @@
         }
 
         function switchTab(tabName) {
-            const views = ['planner', 'summary', 'guide'];
+            const views = ['planner', 'summary', 'guide', 'training'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const tabEl = document.getElementById(`tab-${v}`);
                 if (v === tabName) {
                     viewEl.classList.remove('hidden');
-                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all';
+                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all';
                 } else {
                     viewEl.classList.add('hidden');
-                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all';
+                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all';
                 }
             });
 
             if (tabName === 'summary') {
                 renderSummary();
             }
+            if (tabName === 'training') {
+                renderTraining();
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // ENTRENAMIENTO (plan de readaptación por fases)
+        // ==========================================
+        const TRAINING = [
+            {
+                id: 'f1', name: 'Fase 1', label: 'Reactivar',
+                info: '3 días no seguidos (p. ej. lunes, miércoles y viernes), 40-45 min. Todo con RIR 3-4 y 1\'30" de descanso. Calentamiento: 5 min de bici estática suave o cinta, 10 respiraciones diafragmáticas y 10 basculaciones pélvicas. Sube el peso lo mínimo cuando completes todas las series con el tope de repeticiones.',
+                days: [
+                    { id: 'A', name: 'Día A', ex: [
+                        ['Puente de glúteo en el suelo', '3 x 12', 'Aguanta 3" arriba, sin arquear la lumbar'],
+                        ['Extensión de cuádriceps', '3 x 12-15', 'Aguanta 1" arriba'],
+                        ['Curl femoral sentado', '3 x 12-15', 'Espalda pegada al respaldo'],
+                        ['Jalón al pecho agarre neutro', '3 x 12', 'Sin balancear el tronco'],
+                        ['Press horizontal agarre neutro en máquina', '3 x 12', 'Espalda apoyada'],
+                        ['Bird dog', '3 x 6 por lado', '5" cada repetición, pelvis quieta']
+                    ]},
+                    { id: 'B', name: 'Día B', ex: [
+                        ['Abducción en máquina (abrir)', '3 x 15', 'Espalda apoyada'],
+                        ['Aducción en máquina (cerrar)', '2 x 15', 'Rango cómodo; para si molesta el sacro'],
+                        ['Elevación de talón sentada', '3 x 15', 'Lento, sin rebotes'],
+                        ['Remo en máquina con apoyo en el pecho', '3 x 12', 'Nada de remo inclinado'],
+                        ['Elevaciones laterales sentada con respaldo', '2 x 12-15', 'Mancuernas ligeras'],
+                        ['Plancha lateral con rodillas apoyadas', '3 x 15-20" por lado', 'Sube a 30" en 3 semanas']
+                    ]},
+                    { id: 'C', name: 'Día C', ex: [
+                        ['Sentarse y levantarse de un banco alto', '3 x 10', 'Sin peso, tronco recto, baja en 3"'],
+                        ['Patada de glúteo en polea con apoyo', '2 x 12 por lado', 'Sin arquear la lumbar; omitir si molesta el sacro'],
+                        ['Extensión de cuádriceps', '2 x 15', ''],
+                        ['Jalón al pecho supino', '3 x 12', ''],
+                        ['Extensión de tríceps en polea alta', '2 x 15', 'Tronco recto'],
+                        ['Curl de bíceps sentada con respaldo', '2 x 12', ''],
+                        ['Dead bug', '3 x 6 por lado', 'Lumbar pegada al suelo']
+                    ]}
+                ]
+            },
+            {
+                id: 'f2', name: 'Fase 2', label: 'Construir',
+                info: '4 días (pierna, torso, pierna, torso). Ejercicios grandes con RIR 2-3 y aislamiento con RIR 1-2, todavía sin fallo. Si aparece carga en el sacro con los ejercicios a una pierna, hazlos a dos piernas durante 2 semanas.',
+                days: [
+                    { id: 'S1', name: 'S1 Pierna', ex: [
+                        ['Patada de glúteo en máquina o polea', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
+                        ['Belt squat o goblet squat a cajón alto', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 3 · 2\''],
+                        ['Curl femoral sentado unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
+                        ['Extensión de cuádriceps', '3 x 15', 'Aguanta 1" arriba · RIR 1 · 1\'30"'],
+                        ['Abducción en máquina', '3 x 15', 'RIR 1 · 1\'30"'],
+                        ['Plancha frontal', '4 x 20-30"', 'Con rodillas; sin rodillas desde la semana 16']
+                    ]},
+                    { id: 'S2', name: 'S2 Torso', ex: [
+                        ['Jalón al pecho unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
+                        ['Remo en máquina con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
+                        ['Press horizontal agarre neutro en máquina', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
+                        ['Elevaciones laterales sentada con respaldo', '3 x 12', 'RIR 1 · 1\'30"'],
+                        ['Curl bayesian en polea', '1ª 8-10 / 2ª-3ª 10-12', 'De pie, tronco recto · RIR 1 · 2\''],
+                        ['Extensión de tríceps en polea alta, barra recta', '3 x 15', 'RIR 1 · 1\'30"']
+                    ]},
+                    { id: 'S3', name: 'S3 Pierna', ex: [
+                        ['Hip thrust en máquina o con mancuerna', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
+                        ['Goblet squat a cajón', '3 x 15', 'RIR 3 · 2\''],
+                        ['Curl femoral sentado', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
+                        ['Aducción en máquina', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
+                        ['Elevación de talón sentada', '4 x 15', 'RIR 1 · 1\''],
+                        ['Bird dog con pausa o pallof press', '3 x 8 por lado', '1\'']
+                    ]},
+                    { id: 'S4', name: 'S4 Torso', ex: [
+                        ['Press plano en máquina o multipower', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
+                        ['Remo en T con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
+                        ['Jalón al pecho prono', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
+                        ['Press militar sentada con respaldo', '1ª 8-10 / 2ª-3ª 10-12', 'Desde la semana 17 · RIR 3 · 2\''],
+                        ['Curl predicador en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 1 · 2\''],
+                        ['Plancha lateral completa', '3 x 20-30" por lado', '30"']
+                    ]}
+                ]
+            },
+            {
+                id: 'f3', name: 'Fase 3', label: 'Volver',
+                info: 'Vuelta a la rutina de Marta (bloque 4), solo con el alta de tu médico. Lo ideal es que Marta la revise sabiendo tu situación. Sigue sus pautas: técnica perfecta y sobrecarga progresiva.',
+                steps: [
+                    ['Meses 6-7', 'Bloque 4 con los cambios de la fase 2. Vuelven la prensa a 45º (sin despegar la pelvis), el pull through, el press militar sentada y la extensión de tríceps por encima de la cabeza. Aislamiento al fallo; ejercicios grandes con RIR 2.'],
+                    ['Meses 7-9', 'Peso muerto rumano con mancuernas ligero, hack squat y Copenhagen con palanca corta.'],
+                    ['Meses 9-12, con aval médico', 'Sentadilla con barra (alta o frontal), peso muerto rumano con barra y la rutina completa. El peso muerto sumo, la rueda abdominal y el crunch, lo último.']
+                ]
+            }
+        ];
+
+        let trainingDayIdx = 0;
+
+        function getTraining() {
+            if (!appState.training) appState.training = { phase: 'f1', loads: {}, done: { day: null, ids: [] } };
+            const t = appState.training;
+            if (!t.loads) t.loads = {};
+            if (!t.done || t.done.day !== todayKey()) t.done = { day: todayKey(), ids: [] };
+            return t;
+        }
+
+        function setTrainingPhase(id) {
+            getTraining().phase = id;
+            trainingDayIdx = 0;
+            saveState();
+            renderTraining();
+        }
+
+        function setTrainingDay(i) {
+            trainingDayIdx = i;
+            renderTraining();
+        }
+
+        function toggleExerciseDone(exId) {
+            const t = getTraining();
+            const i = t.done.ids.indexOf(exId);
+            if (i >= 0) t.done.ids.splice(i, 1); else t.done.ids.push(exId);
+            saveState();
+            renderTraining();
+        }
+
+        function setExerciseLoad(exId, value) {
+            getTraining().loads[exId] = value.trim().slice(0, 30);
+            saveState();
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function renderTraining() {
+            const t = getTraining();
+            const phase = TRAINING.find(p => p.id === t.phase) || TRAINING[0];
+
+            document.getElementById('training-phases').innerHTML = TRAINING.map(p => `
+                <button onclick="setTrainingPhase('${p.id}')" class="flex flex-col items-center px-2 py-2 rounded-xl text-xs transition-all ${p.id === phase.id ? 'bg-white text-sage-800 font-semibold shadow-sm' : 'text-sage-600 font-medium'}">
+                    <span>${p.name}</span><span class="text-[10px] font-normal text-sage-500">${p.label}</span>
+                </button>`).join('');
+            document.getElementById('training-phase-info').textContent = phase.info;
+
+            const daysEl = document.getElementById('training-days');
+            const content = document.getElementById('training-content');
+
+            if (!phase.days) {
+                daysEl.innerHTML = '';
+                content.innerHTML = phase.steps.map(([when, text], i) => `
+                    <div class="bg-white rounded-2xl p-4 border border-sand-200 card-shadow flex gap-3">
+                        <div class="w-7 h-7 rounded-full bg-sage-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</div>
+                        <div>
+                            <p class="text-sm font-semibold text-sage-900">${when}</p>
+                            <p class="text-xs sm:text-sm text-sage-600 mt-0.5 leading-relaxed">${text}</p>
+                        </div>
+                    </div>`).join('');
+                lucide.createIcons();
+                return;
+            }
+
+            if (trainingDayIdx >= phase.days.length) trainingDayIdx = 0;
+            const day = phase.days[trainingDayIdx];
+            daysEl.innerHTML = phase.days.map((d, i) => `
+                <button onclick="setTrainingDay(${i})" class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${i === trainingDayIdx ? 'bg-sage-600 text-white border-sage-600' : 'bg-white text-sage-700 border-sand-200'}">${d.name}</button>`).join('');
+
+            const doneCount = day.ex.filter((_, i) => t.done.ids.includes(`${phase.id}-${day.id}-${i}`)).length;
+            content.innerHTML = `
+                <div class="flex items-center justify-between px-1">
+                    <p class="text-sm font-bold text-sage-900">${day.name}</p>
+                    <p class="text-xs text-sage-500">Hoy: ${doneCount}/${day.ex.length} hechos</p>
+                </div>` + day.ex.map(([name, sets, note], i) => {
+                const exId = `${phase.id}-${day.id}-${i}`;
+                const done = t.done.ids.includes(exId);
+                const load = t.loads[exId] || '';
+                return `
+                <div class="bg-white rounded-2xl p-4 border ${done ? 'border-sage-300 bg-sage-50' : 'border-sand-200'} card-shadow flex items-start gap-3">
+                    <button onclick="toggleExerciseDone('${exId}')" class="mt-0.5 shrink-0 ${done ? 'text-sage-600' : 'text-sand-400'}" title="Marcar como hecho">
+                        <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-6 h-6"></i>
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-sage-900 ${done ? 'line-through text-sage-500' : ''}">${name}</p>
+                        <p class="text-xs text-sage-700 mt-0.5">${sets}</p>
+                        ${note ? `<p class="text-xs text-sage-500 mt-0.5">${note}</p>` : ''}
+                    </div>
+                    <input type="text" inputmode="decimal" placeholder="kg" value="${escapeHtml(load)}" onchange="setExerciseLoad('${exId}', this.value)" class="w-16 shrink-0 text-xs text-center px-2 py-1.5 rounded-lg border border-sand-200 bg-sand-50 text-sage-800 focus:outline-none focus:border-sage-400" title="Peso usado">
+                </div>`;
+            }).join('');
             lucide.createIcons();
         }
 
