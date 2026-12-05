@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plan Nutricional Interactivo | Cristina</title>
     <meta name="theme-color" content="#406443">
-    <meta name="description" content="Plan nutricional interactivo: menú intercambiable, hidratación, pasos y entrenamiento.">
+    <meta name="description" content="Plan nutricional interactivo: menú intercambiable, registro diario de comidas, pasos, entrenamiento y peso.">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -69,24 +69,27 @@
     <!-- Contenido Principal -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-        <!-- Barra Rápida de Hábitos Diarios (Agua + Pasos + Menú Aleatorio) -->
+        <!-- Barra Rápida de Hábitos Diarios (Peso + Pasos) -->
         <section class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <!-- Hidratación -->
+            <!-- Peso corporal -->
             <div class="md:col-span-6 bg-white rounded-3xl p-4 sm:p-5 border border-sand-200 card-shadow flex flex-col justify-between gap-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                            <i data-lucide="droplets" class="w-4 h-4"></i>
+                        <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                            <i data-lucide="weight" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-bold text-sage-900">Hidratación Diaria</h2>
-                            <p class="text-xs text-sage-500">Meta: 2 L base + 1 L entreno (3 L)</p>
+                            <h2 class="text-sm font-bold text-sage-900">Peso de hoy</h2>
+                            <p class="text-xs text-sage-500">En ayunas, siempre a la misma hora</p>
                         </div>
                     </div>
-                    <span id="water-counter-text" class="text-sm font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full">0.0 / 3.0 L</span>
+                    <span id="weight-diff" class="text-xs font-semibold text-sage-600 bg-sand-100 px-2.5 py-1 rounded-full"></span>
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap" id="water-glasses">
-                    <!-- Generado por JS: 12 vasos de 250ml = 3L -->
+                <div class="flex items-center gap-2">
+                    <input id="weight-input" type="text" inputmode="decimal" placeholder="Ej. 64,5" onkeydown="if(event.key==='Enter') saveWeight()"
+                        class="w-28 rounded-xl border border-sand-300 bg-sand-50/70 px-3 py-2 text-sm font-semibold text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                    <span class="text-sm text-sage-600">kg</span>
+                    <button onclick="saveWeight()" class="ml-auto px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700 active:scale-95 transition-all">Guardar</button>
                 </div>
             </div>
 
@@ -172,18 +175,29 @@
                 </div>
             </div>
 
-            <!-- Historial de los últimos días -->
-            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow">
-                <div class="flex items-center gap-2.5 pb-3">
-                    <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
-                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <!-- Registro diario -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-bold text-sage-900">Registro diario</h2>
+                            <p class="text-xs text-sage-500">Comidas hechas, pasos, entreno y peso de cada día</p>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-sm font-bold text-sage-900">Últimos 7 días</h2>
-                        <p class="text-xs text-sage-500">Agua y pasos se reinician solos cada día</p>
-                    </div>
+                    <button onclick="downloadLogCsv()" class="px-3 py-2 rounded-xl border border-sage-200 text-sage-800 bg-white hover:bg-sage-50 text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Exportar (Excel)</span>
+                    </button>
                 </div>
+                <div id="weight-chart"></div>
                 <div id="history-content"></div>
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-sand-100 text-xs text-sage-600">
+                    <span>Los datos se guardan en este móvil.</span>
+                    <button onclick="downloadBackup()" class="font-semibold text-sage-800 underline">Hacer copia de seguridad</button>
+                    <label class="font-semibold text-sage-800 underline cursor-pointer">Restaurar copia<input type="file" accept="application/json,.json" onchange="restoreBackup(this.files[0])" class="hidden"></label>
+                </div>
             </div>
         </div>
 
@@ -541,31 +555,29 @@
                 snack: 's_yogur_choco',
                 dinner: { protein: 'p_merluza', carb: 'c_arroz_int' }
             },
-            waterGlasses: 0, // 0 a 12 (cada vaso = 250ml)
             steps: 0,
-            day: null,      // Fecha (AAAA-MM-DD) a la que pertenecen agua y pasos
-            history: []     // Últimos días: [{ day, water, steps }]
+            weight: null,   // Peso de hoy en kg
+            mealsDone: {},  // Comidas marcadas como hechas hoy
+            day: null,      // Fecha (AAAA-MM-DD) del día en curso
+            log: {}         // Registro diario permanente: { 'AAAA-MM-DD': { meals, steps, weight, training } }
         };
-        const HISTORY_DAYS = 7;
 
         function todayKey() {
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
 
-        // Si ha cambiado el día: guarda el día anterior en el historial y reinicia agua y pasos.
-        // Devuelve true si ha habido reinicio.
+        // Si ha cambiado el día: deja guardado el registro del día anterior y empieza uno nuevo.
+        // Devuelve true si ha habido cambio de día.
         function rolloverIfNewDay() {
             const today = todayKey();
             if (appState.day === today) return false;
-            if (appState.day) {
-                appState.history = (appState.history || []).filter(h => h.day !== appState.day);
-                appState.history.unshift({ day: appState.day, water: appState.waterGlasses, steps: appState.steps });
-                appState.history = appState.history.slice(0, HISTORY_DAYS);
-            }
+            if (appState.day) syncLog();
             appState.day = today;
-            appState.waterGlasses = 0;
             appState.steps = 0;
+            appState.weight = null;
+            appState.mealsDone = {};
+            if (appState.training) appState.training.done = { day: today, ids: [] };
             saveState();
             return true;
         }
@@ -582,7 +594,14 @@
                     const state = { ...base, ...parsed };
                     // Mezcla profunda de las selecciones para no perder campos nuevos
                     state.selections = { ...base.selections, ...(parsed.selections || {}) };
-                    if (!Array.isArray(state.history)) state.history = [];
+                    if (!state.log || typeof state.log !== 'object') state.log = {};
+                    if (!state.mealsDone) state.mealsDone = {};
+                    // Pasos de la versión anterior (historial de 7 días) al registro permanente
+                    (parsed.history || []).forEach(h => {
+                        if (h && h.day && h.steps && !state.log[h.day]) state.log[h.day] = { meals: [], steps: h.steps, weight: null, training: [] };
+                    });
+                    delete state.history;
+                    delete state.waterGlasses;
                     // Datos de la versión anterior (sin fecha): se consideran de hoy
                     if (!parsed.day) state.day = todayKey();
                     return state;
@@ -595,6 +614,7 @@
 
         function saveState() {
             try {
+                syncLog();
                 localStorage.setItem('cristina_nutrition_plan_v1', JSON.stringify(appState));
             } catch (e) {
                 console.warn('No se pudo guardar el estado:', e);
@@ -727,7 +747,7 @@
             if (!appState.training) appState.training = { phase: 'f1', loads: {}, done: { day: null, ids: [] } };
             const t = appState.training;
             if (!t.loads) t.loads = {};
-            if (!t.done || t.done.day !== todayKey()) t.done = { day: todayKey(), ids: [] };
+            if (!t.done || t.done.day !== appState.day) t.done = { day: appState.day, ids: [] };
             return t;
         }
 
@@ -817,48 +837,6 @@
             lucide.createIcons();
         }
 
-        // Renderizado de Vasos de Agua
-        function renderWater() {
-            const container = document.getElementById('water-glasses');
-            const textEl = document.getElementById('water-counter-text');
-            const liters = (appState.waterGlasses * 0.25).toFixed(2);
-            textEl.textContent = `${liters} / 3.00 L`;
-
-            let html = '';
-            for (let i = 1; i <= 12; i++) {
-                const filled = i <= appState.waterGlasses;
-                const isWorkoutZone = i > 8; // Últimos 4 vasos = 1L entreno
-                html += `
-                    <button onclick="setWater(${i})" title="${i * 250} ml ${isWorkoutZone ? '(Entreno)' : ''}"
-                        class="w-7 h-8 rounded-lg flex items-center justify-center transition-all active:scale-90 border ${
-                            filled
-                                ? 'bg-sky-500 border-sky-500 text-white shadow-sm'
-                                : isWorkoutZone
-                                    ? 'bg-sky-50/50 border-dashed border-sky-300 text-sky-400 hover:bg-sky-100'
-                                    : 'bg-sand-50 border-sand-200 text-sand-400 hover:bg-sand-100'
-                        }">
-                        <i data-lucide="cup-soda" class="w-4 h-4"></i>
-                    </button>
-                `;
-            }
-            container.innerHTML = html;
-            lucide.createIcons();
-        }
-
-        function setWater(count) {
-            if (rolloverIfNewDay()) { renderDaily(); }
-            if (appState.waterGlasses === count) {
-                appState.waterGlasses = count - 1;
-            } else {
-                appState.waterGlasses = count;
-            }
-            saveState();
-            renderWater();
-            if (appState.waterGlasses === 12) {
-                showToast('¡Objetivo de 3L de hidratación completado!');
-            }
-        }
-
         // Renderizado de Pasos
         function renderSteps() {
             const slider = document.getElementById('steps-slider');
@@ -912,7 +890,8 @@
             appState.mealOrder.forEach((mealKey, index) => {
                 const meta = MEAL_META[mealKey];
                 const card = document.createElement('div');
-                card.className = 'bg-white rounded-3xl p-5 sm:p-6 border border-sand-200 card-shadow flex flex-col justify-between gap-4 transition-all';
+                const done = !!appState.mealsDone[mealKey];
+                card.className = `bg-white rounded-3xl p-5 sm:p-6 border ${done ? 'border-sage-400 ring-1 ring-sage-300' : 'border-sand-200'} card-shadow flex flex-col justify-between gap-4 transition-all`;
 
                 // Cabecera de la tarjeta con botones de reordenar
                 let headerHtml = `
@@ -930,6 +909,10 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-1">
+                            <button onclick="toggleMealDone('${mealKey}')" title="Marcar como hecha"
+                                class="px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 border transition-all ${done ? 'bg-sage-600 border-sage-600 text-white' : 'border-sand-200 text-sage-700 hover:bg-sand-50'}">
+                                <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i><span>${done ? 'Hecha' : 'Hecha?'}</span>
+                            </button>
                             <button onclick="moveMeal(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Subir orden"
                                 class="p-2 rounded-xl border border-sand-200 text-sage-600 hover:bg-sand-50 disabled:opacity-30 disabled:pointer-events-none transition-all">
                                 <i data-lucide="arrow-up" class="w-4 h-4"></i>
@@ -1118,6 +1101,7 @@
                     const list = mealKey === 'breakfast' ? PLAN_DATA.breakfasts : PLAN_DATA.snacks;
                     const obj = list.find(i => i.id === appState.selections[mealKey]) || list[0];
                     return {
+                        key: mealKey,
                         order: idx + 1,
                         title: meta.title,
                         subtitle: obj.name,
@@ -1128,6 +1112,7 @@
                     const prot = PLAN_DATA.proteins.find(p => p.id === sel.protein) || PLAN_DATA.proteins[0];
                     const carb = PLAN_DATA.carbs.find(c => c.id === sel.carb) || PLAN_DATA.carbs[0];
                     return {
+                        key: mealKey,
                         order: idx + 1,
                         title: meta.title,
                         subtitle: `${prot.name} con ${carb.name}`,
@@ -1147,36 +1132,206 @@
             return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
         }
 
+        // ==========================================
+        // REGISTRO DIARIO (comidas, pasos, entreno y peso)
+        // ==========================================
+        function findExercise(exId) {
+            for (const phase of TRAINING) {
+                for (const day of (phase.days || [])) {
+                    const prefix = `${phase.id}-${day.id}-`;
+                    if (exId.startsWith(prefix)) {
+                        const ex = day.ex[parseInt(exId.slice(prefix.length), 10)];
+                        if (ex) return { name: ex[0], day: day.name, phase: phase.name };
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Copia el estado del día en curso al registro permanente
+        function syncLog() {
+            if (!appState.log) appState.log = {};
+            const key = appState.day || todayKey();
+            const meals = buildSummaryData().map(b => ({ key: b.key, title: b.title, desc: b.subtitle, done: !!(appState.mealsDone || {})[b.key] }));
+            const t = appState.training || { done: { ids: [] }, loads: {} };
+            const ids = (t.done && t.done.day === key) ? t.done.ids : [];
+            const training = ids.map(id => {
+                const ex = findExercise(id);
+                return ex ? { name: ex.name, day: ex.day, phase: ex.phase, kg: (t.loads || {})[id] || '' } : null;
+            }).filter(Boolean);
+            const hasData = meals.some(m => m.done) || appState.steps > 0 || appState.weight != null || training.length;
+            if (hasData) appState.log[key] = { meals, steps: appState.steps, weight: appState.weight, training };
+            else delete appState.log[key];
+        }
+
+        function toggleMealDone(mealKey) {
+            if (rolloverIfNewDay()) renderDaily();
+            appState.mealsDone[mealKey] = !appState.mealsDone[mealKey];
+            saveState();
+            renderMeals();
+            const n = Object.values(appState.mealsDone).filter(Boolean).length;
+            if (appState.mealsDone[mealKey]) showToast(`Comida registrada (${n}/4 hoy)`);
+        }
+
+        function fmtKg(v) {
+            return v == null ? '' : v.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        }
+
+        function previousWeight() {
+            const days = Object.keys(appState.log || {}).filter(d => d < appState.day && appState.log[d].weight != null).sort();
+            const d = days[days.length - 1];
+            return d ? { day: d, weight: appState.log[d].weight } : null;
+        }
+
+        function renderWeight() {
+            const input = document.getElementById('weight-input');
+            const diffEl = document.getElementById('weight-diff');
+            if (document.activeElement !== input) input.value = appState.weight != null ? fmtKg(appState.weight) : '';
+            const prev = previousWeight();
+            if (appState.weight != null && prev) {
+                const d = Math.round((appState.weight - prev.weight) * 10) / 10;
+                diffEl.textContent = `${d > 0 ? '+' : ''}${fmtKg(d)} kg vs ${formatDay(prev.day)}`;
+            } else if (prev) {
+                diffEl.textContent = `Último: ${fmtKg(prev.weight)} kg`;
+            } else {
+                diffEl.textContent = appState.weight != null ? 'Guardado' : 'Sin registros';
+            }
+        }
+
+        function saveWeight() {
+            if (rolloverIfNewDay()) renderDaily();
+            const raw = document.getElementById('weight-input').value.trim().replace(',', '.');
+            if (raw === '') { appState.weight = null; saveState(); renderWeight(); showToast('Peso de hoy borrado'); return; }
+            const v = parseFloat(raw);
+            if (!(v >= 30 && v <= 250)) { showToast('Escribe un peso válido en kg'); return; }
+            appState.weight = Math.round(v * 10) / 10;
+            saveState();
+            document.getElementById('weight-input').blur();
+            renderWeight();
+            showToast(`Peso guardado: ${fmtKg(appState.weight)} kg`);
+        }
+
+        function renderWeightChart() {
+            const el = document.getElementById('weight-chart');
+            const pts = Object.keys(appState.log || {}).sort().filter(d => appState.log[d].weight != null).map(d => ({ d, w: appState.log[d].weight }));
+            if (pts.length < 2) {
+                el.innerHTML = pts.length ? `<p class="text-xs text-sage-500">La gráfica de peso aparecerá cuando haya 2 días con peso.</p>` : '';
+                return;
+            }
+            const W = 320, H = 110, padX = 30, padY = 16;
+            const ws = pts.map(p => p.w), min = Math.min(...ws), max = Math.max(...ws), span = Math.max(max - min, 1);
+            const t0 = new Date(pts[0].d).getTime(), t1 = new Date(pts[pts.length - 1].d).getTime(), tspan = Math.max(t1 - t0, 1);
+            const x = p => padX + (new Date(p.d).getTime() - t0) / tspan * (W - padX - 8);
+            const y = w => padY + (max + span * 0.1 - w) / (span * 1.2) * (H - 2 * padY);
+            const line = pts.map(p => `${x(p).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ');
+            const first = pts[0], last = pts[pts.length - 1], diff = Math.round((last.w - first.w) * 10) / 10;
+            el.innerHTML = `
+                <div class="bg-sage-50/70 border border-sage-100 rounded-2xl p-3">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="font-semibold text-sage-800">Evolución del peso</span>
+                        <span class="font-semibold ${diff <= 0 ? 'text-sage-700' : 'text-amber-700'}">${diff > 0 ? '+' : ''}${fmtKg(diff)} kg desde ${formatDay(first.d)}</span>
+                    </div>
+                    <svg viewBox="0 0 ${W} ${H}" class="w-full h-28" role="img" aria-label="Gráfica de peso">
+                        <text x="0" y="${y(max) + 4}" font-size="9" fill="#749b76">${fmtKg(max)}</text>
+                        <text x="0" y="${y(min) + 4}" font-size="9" fill="#749b76">${fmtKg(min)}</text>
+                        <line x1="${padX}" x2="${W - 8}" y1="${y(min)}" y2="${y(min)}" stroke="#e6ddd0" stroke-dasharray="3 3"/>
+                        <line x1="${padX}" x2="${W - 8}" y1="${y(max)}" y2="${y(max)}" stroke="#e6ddd0" stroke-dasharray="3 3"/>
+                        <polyline points="${line}" fill="none" stroke="#406443" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                        ${pts.map(p => `<circle cx="${x(p).toFixed(1)}" cy="${y(p.w).toFixed(1)}" r="3" fill="#406443"><title>${formatDay(p.d)}: ${fmtKg(p.w)} kg</title></circle>`).join('')}
+                    </svg>
+                </div>`;
+        }
+
         function renderHistory() {
             const container = document.getElementById('history-content');
             if (!container) return;
-            const rows = [{ day: appState.day, water: appState.waterGlasses, steps: appState.steps, today: true }]
-                .concat(appState.history || []);
-            if (rows.length === 1) {
-                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Aún no hay días anteriores. A partir de mañana verás aquí tu semana.</p>`;
+            renderWeightChart();
+            const days = Object.keys(appState.log || {}).sort().reverse();
+            if (!days.length) {
+                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Todavía no hay nada registrado. Marca las comidas como hechas, los ejercicios del entreno, los pasos o el peso y aparecerán aquí, día a día.</p>`;
                 return;
             }
-            container.innerHTML = `
-                <div class="overflow-x-auto">
-                <table class="w-full text-xs sm:text-sm">
-                    <thead><tr class="text-left text-sage-500">
-                        <th class="py-1.5 pr-3 font-medium">Día</th>
-                        <th class="py-1.5 pr-3 font-medium">Agua</th>
-                        <th class="py-1.5 font-medium">Pasos</th>
-                    </tr></thead>
-                    <tbody>
-                    ${rows.map(r => {
-                        const liters = (r.water * 0.25).toFixed(2);
-                        const waterOk = r.water >= 12, stepsOk = r.steps >= 10000;
-                        return `<tr class="border-t border-sand-100">
-                            <td class="py-1.5 pr-3 font-semibold text-sage-800 capitalize">${r.today ? 'Hoy' : formatDay(r.day)}</td>
-                            <td class="py-1.5 pr-3 ${waterOk ? 'text-sky-700 font-semibold' : 'text-sage-700'}">${liters} L${waterOk ? ' ✓' : ''}</td>
-                            <td class="py-1.5 ${stepsOk ? 'text-sage-700 font-semibold' : 'text-sage-700'}">${r.steps.toLocaleString('es-ES')}${stepsOk ? ' ✓' : ''}</td>
-                        </tr>`;
-                    }).join('')}
-                    </tbody>
-                </table>
-                </div>`;
+            container.innerHTML = `<div class="divide-y divide-sand-100">` + days.map(d => {
+                const e = appState.log[d];
+                const mealsDone = (e.meals || []).filter(m => m.done).length;
+                const chips = [
+                    `<span class="px-2 py-0.5 rounded-full ${mealsDone === 4 ? 'bg-sage-600 text-white' : 'bg-sand-100 text-sage-700'}">Comidas ${mealsDone}/4</span>`,
+                    `<span class="px-2 py-0.5 rounded-full ${e.steps >= 10000 ? 'bg-sage-600 text-white' : 'bg-sand-100 text-sage-700'}">${(e.steps || 0).toLocaleString('es-ES')} pasos</span>`,
+                    e.training && e.training.length ? `<span class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-800">Entreno ${e.training.length} ej.</span>` : '',
+                    e.weight != null ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sage-200 text-sage-800">${fmtKg(e.weight)} kg</span>` : ''
+                ].join('');
+                const mealsHtml = (e.meals || []).map(m => `
+                    <li class="flex items-start gap-2 ${m.done ? 'text-sage-800' : 'text-sage-400'}">
+                        <span class="shrink-0 w-4">${m.done ? '✓' : '–'}</span><span><strong>${m.title}:</strong> ${m.desc}</span>
+                    </li>`).join('');
+                const trHtml = (e.training || []).map(x => `
+                    <li class="flex items-start gap-2 text-sage-800"><span class="shrink-0 w-4">✓</span><span>${x.name}${x.kg ? ` · <strong>${escapeHtml(x.kg)} kg</strong>` : ''}</span></li>`).join('');
+                const trDay = e.training && e.training.length ? `${e.training[0].phase} · ${e.training[0].day}` : '';
+                return `
+                <details class="py-2.5 group">
+                    <summary class="flex flex-wrap items-center gap-x-3 gap-y-1.5 cursor-pointer list-none">
+                        <span class="text-sm font-bold text-sage-900 capitalize w-28 shrink-0">${d === appState.day ? 'Hoy' : formatDay(d)}</span>
+                        <span class="flex flex-wrap gap-1.5 text-[11px] font-semibold">${chips}</span>
+                    </summary>
+                    <div class="mt-2 ml-1 space-y-2 text-xs sm:text-sm">
+                        ${mealsHtml ? `<ul class="space-y-1">${mealsHtml}</ul>` : ''}
+                        ${trHtml ? `<p class="text-xs font-semibold text-sage-600 pt-1">${trDay}</p><ul class="space-y-1">${trHtml}</ul>` : ''}
+                    </div>
+                </details>`;
+            }).join('') + `</div>`;
+        }
+
+        function csvCell(v) {
+            const str = v == null ? '' : String(v);
+            return /[;"\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+        }
+
+        function downloadFile(name, content, type) {
+            const blob = new Blob([content], { type });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+
+        function downloadLogCsv() {
+            syncLog();
+            const head = ['Fecha', 'Peso (kg)', 'Pasos', 'Comidas hechas', 'Desayuno', 'Comida', 'Merienda', 'Cena', 'Entreno', 'Ejercicios (kg)'];
+            const rows = Object.keys(appState.log).sort().map(d => {
+                const e = appState.log[d];
+                const meal = k => { const m = (e.meals || []).find(x => x.key === k); return m && m.done ? m.desc : ''; };
+                const tr = e.training || [];
+                return [d, e.weight != null ? fmtKg(e.weight) : '', e.steps || 0, (e.meals || []).filter(m => m.done).length,
+                    meal('breakfast'), meal('lunch'), meal('snack'), meal('dinner'),
+                    tr.length ? `${tr[0].phase} ${tr[0].day}` : '',
+                    tr.map(x => x.kg ? `${x.name} (${x.kg} kg)` : x.name).join(' | ')];
+            });
+            const csv = '﻿' + [head].concat(rows).map(r => r.map(csvCell).join(';')).join('\r\n');
+            downloadFile(`registro-plan-cristina-${todayKey()}.csv`, csv, 'text/csv;charset=utf-8');
+            showToast('Registro exportado');
+        }
+
+        function downloadBackup() {
+            syncLog();
+            downloadFile(`copia-plan-cristina-${todayKey()}.json`, JSON.stringify(appState), 'application/json');
+            showToast('Copia de seguridad descargada');
+        }
+
+        function restoreBackup(file) {
+            if (!file) return;
+            file.text().then(txt => {
+                const data = JSON.parse(txt);
+                if (!data || typeof data.log !== 'object') throw new Error('formato');
+                // Se combinan los días: los de la copia no borran lo que ya hay en el móvil
+                appState.log = { ...data.log, ...appState.log };
+                saveState();
+                renderSummary();
+                renderWeight();
+                lucide.createIcons();
+                showToast('Copia restaurada');
+            }).catch(() => showToast('Ese archivo no es una copia válida'));
         }
 
         function renderSummary() {
@@ -1215,7 +1370,7 @@
                 text += `\n`;
             });
 
-            text += `💧 Agua objetivo: 2L + 1L entreno | 👟 Pasos: 10.000/día`;
+            text += `👟 Pasos: 10.000/día`;
 
             const textarea = document.createElement('textarea');
             textarea.value = text;
@@ -1234,8 +1389,10 @@
 
         // Inicialización al cargar
         function renderDaily() {
-            renderWater();
+            renderWeight();
             renderSteps();
+            renderMeals();
+            if (!document.getElementById('view-training').classList.contains('hidden')) renderTraining();
             if (!document.getElementById('view-summary').classList.contains('hidden')) {
                 renderSummary();
                 lucide.createIcons();
@@ -1244,7 +1401,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             rolloverIfNewDay();
-            renderWater();
+            renderWeight();
             renderSteps();
             renderMeals();
         });
@@ -1253,7 +1410,7 @@
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && rolloverIfNewDay()) {
                 renderDaily();
-                showToast('¡Nuevo día! Agua y pasos a cero.');
+                showToast('¡Nuevo día! El registro de ayer queda guardado.');
             }
         });
 
