@@ -4,75 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Plan Nutricional Interactivo | Cristina</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        sage: {
-                            50: '#f4f7f4',
-                            100: '#e3ebe3',
-                            200: '#c6d8c7',
-                            300: '#9ebc9f',
-                            400: '#749b76',
-                            500: '#537e56',
-                            600: '#406443',
-                            700: '#355037',
-                            800: '#2c412e',
-                            900: '#253627',
-                        },
-                        sand: {
-                            50: '#faf8f5',
-                            100: '#f3efe8',
-                            200: '#e6ddd0',
-                            300: '#d5c5b0',
-                            400: '#c2ab8e',
-                            500: '#b39573',
-                            600: '#a58262',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #faf8f5;
-            color: #253627;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .card-shadow {
-            box-shadow: 0 4px 20px -2px rgba(44, 65, 46, 0.06);
-        }
-        .transition-all-200 {
-            transition: all 0.2s ease-in-out;
-        }
-        /* Ocultar scrollbar en tabs móviles */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
-    <!-- App instalable (PWA) -->
-    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#406443">
-    <link rel="icon" type="image/png" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="description" content="Plan nutricional interactivo: menú intercambiable, hidratación y pasos.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Plan Cristina">
+    <!-- Estilos compilados (Tailwind 3.4.19) y fuente Inter servidos en local: funciona sin conexión -->
+    <link rel="stylesheet" href="css/app.css">
+    <!-- Iconos Lucide con versión fija (1.88.0) servidos en local -->
+    <script src="vendor/lucide-1.88.0-iconos.js"></script>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sage-200 selection:text-sage-900">
 
@@ -223,6 +166,20 @@
                         <p class="text-sage-600 mt-0.5">Deja pasar entre <strong>1h y 1h 30min</strong> entre tu comida/snack pre-entreno y la sesión de entrenamiento para evitar pesadez digestiva y mejorar el rendimiento.</p>
                     </div>
                 </div>
+            </div>
+
+            <!-- Historial de los últimos días -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow">
+                <div class="flex items-center gap-2.5 pb-3">
+                    <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-sage-900">Últimos 7 días</h2>
+                        <p class="text-xs text-sage-500">Agua y pasos se reinician solos cada día</p>
+                    </div>
+                </div>
+                <div id="history-content"></div>
             </div>
         </div>
 
@@ -546,16 +503,50 @@
                 dinner: { protein: 'p_merluza', carb: 'c_arroz_int' }
             },
             waterGlasses: 0, // 0 a 12 (cada vaso = 250ml)
-            steps: 6000
+            steps: 0,
+            day: null,      // Fecha (AAAA-MM-DD) a la que pertenecen agua y pasos
+            history: []     // Últimos días: [{ day, water, steps }]
         };
+        const HISTORY_DAYS = 7;
+
+        function todayKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // Si ha cambiado el día: guarda el día anterior en el historial y reinicia agua y pasos.
+        // Devuelve true si ha habido reinicio.
+        function rolloverIfNewDay() {
+            const today = todayKey();
+            if (appState.day === today) return false;
+            if (appState.day) {
+                appState.history = (appState.history || []).filter(h => h.day !== appState.day);
+                appState.history.unshift({ day: appState.day, water: appState.waterGlasses, steps: appState.steps });
+                appState.history = appState.history.slice(0, HISTORY_DAYS);
+            }
+            appState.day = today;
+            appState.waterGlasses = 0;
+            appState.steps = 0;
+            saveState();
+            return true;
+        }
 
         let appState = loadState();
+        if (!appState.day) appState.day = todayKey();
 
         function loadState() {
             try {
                 const saved = localStorage.getItem('cristina_nutrition_plan_v1');
                 if (saved) {
-                    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+                    const parsed = JSON.parse(saved);
+                    const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    const state = { ...base, ...parsed };
+                    // Mezcla profunda de las selecciones para no perder campos nuevos
+                    state.selections = { ...base.selections, ...(parsed.selections || {}) };
+                    if (!Array.isArray(state.history)) state.history = [];
+                    // Datos de la versión anterior (sin fecha): se consideran de hoy
+                    if (!parsed.day) state.day = todayKey();
+                    return state;
                 }
             } catch (e) {
                 console.warn('No se pudo cargar el estado guardado:', e);
@@ -619,7 +610,7 @@
                     <button onclick="setWater(${i})" title="${i * 250} ml ${isWorkoutZone ? '(Entreno)' : ''}"
                         class="w-7 h-8 rounded-lg flex items-center justify-center transition-all active:scale-90 border ${
                             filled
-                                ? 'bg-sky-500 border-sky-500 text-white shadow-xs'
+                                ? 'bg-sky-500 border-sky-500 text-white shadow-sm'
                                 : isWorkoutZone
                                     ? 'bg-sky-50/50 border-dashed border-sky-300 text-sky-400 hover:bg-sky-100'
                                     : 'bg-sand-50 border-sand-200 text-sand-400 hover:bg-sand-100'
@@ -633,6 +624,7 @@
         }
 
         function setWater(count) {
+            if (rolloverIfNewDay()) { renderDaily(); }
             if (appState.waterGlasses === count) {
                 appState.waterGlasses = count - 1;
             } else {
@@ -655,7 +647,7 @@
             valEl.textContent = `${appState.steps.toLocaleString('es-ES')} pasos`;
 
             if (appState.steps >= 10000) {
-                btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage-600 text-white border border-sage-600 transition-all flex items-center gap-1.5 shadow-xs';
+                btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sage-600 text-white border border-sage-600 transition-all flex items-center gap-1.5 shadow-sm';
                 btn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>¡10k Logrados!</span>`;
             } else {
                 btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border border-sand-300 text-sage-700 hover:bg-sage-50 transition-all flex items-center gap-1.5';
@@ -665,12 +657,14 @@
         }
 
         function updateSteps(val) {
+            rolloverIfNewDay();
             appState.steps = parseInt(val, 10);
             saveState();
             renderSteps();
         }
 
         function toggleStepsGoal() {
+            rolloverIfNewDay();
             appState.steps = appState.steps >= 10000 ? 6000 : 10000;
             saveState();
             renderSteps();
@@ -926,7 +920,45 @@
             });
         }
 
+        function formatDay(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-content');
+            if (!container) return;
+            const rows = [{ day: appState.day, water: appState.waterGlasses, steps: appState.steps, today: true }]
+                .concat(appState.history || []);
+            if (rows.length === 1) {
+                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Aún no hay días anteriores. A partir de mañana verás aquí tu semana.</p>`;
+                return;
+            }
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm">
+                    <thead><tr class="text-left text-sage-500">
+                        <th class="py-1.5 pr-3 font-medium">Día</th>
+                        <th class="py-1.5 pr-3 font-medium">Agua</th>
+                        <th class="py-1.5 font-medium">Pasos</th>
+                    </tr></thead>
+                    <tbody>
+                    ${rows.map(r => {
+                        const liters = (r.water * 0.25).toFixed(2);
+                        const waterOk = r.water >= 12, stepsOk = r.steps >= 10000;
+                        return `<tr class="border-t border-sand-100">
+                            <td class="py-1.5 pr-3 font-semibold text-sage-800 capitalize">${r.today ? 'Hoy' : formatDay(r.day)}</td>
+                            <td class="py-1.5 pr-3 ${waterOk ? 'text-sky-700 font-semibold' : 'text-sage-700'}">${liters} L${waterOk ? ' ✓' : ''}</td>
+                            <td class="py-1.5 ${stepsOk ? 'text-sage-700 font-semibold' : 'text-sage-700'}">${r.steps.toLocaleString('es-ES')}${stepsOk ? ' ✓' : ''}</td>
+                        </tr>`;
+                    }).join('')}
+                    </tbody>
+                </table>
+                </div>`;
+        }
+
         function renderSummary() {
+            renderHistory();
             const container = document.getElementById('summary-content');
             const summaryList = buildSummaryData();
 
@@ -979,15 +1011,35 @@
         }
 
         // Inicialización al cargar
+        function renderDaily() {
+            renderWater();
+            renderSteps();
+            if (!document.getElementById('view-summary').classList.contains('hidden')) {
+                renderSummary();
+                lucide.createIcons();
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
+            rolloverIfNewDay();
             renderWater();
             renderSteps();
             renderMeals();
         });
-    </script>
-    <script>
+
+        // Al volver a la app (p. ej. al día siguiente sin cerrarla) se reinicia el día si toca
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && rolloverIfNewDay()) {
+                renderDaily();
+                showToast('¡Nuevo día! Agua y pasos a cero.');
+            }
+        });
+
+        // App instalable y sin conexión (PWA)
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker no registrado:', err));
+            });
         }
     </script>
 </body>
