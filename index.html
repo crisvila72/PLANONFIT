@@ -46,19 +46,23 @@
 
             <!-- Navegación Principal -->
             <nav class="flex items-center gap-1 sm:gap-1.5 bg-sand-100 p-1 rounded-2xl overflow-x-auto no-scrollbar">
-                <button onclick="switchTab('planner')" id="tab-planner" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all">
+                <button onclick="switchTab('planner')" id="tab-planner" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all">
                     <i data-lucide="utensils" class="w-4 h-4 hidden sm:block"></i>
                     <span>Menú</span>
                 </button>
-                <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                <button onclick="switchTab('summary')" id="tab-summary" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
                     <i data-lucide="clipboard-list" class="w-4 h-4 hidden sm:block"></i>
                     <span>Resumen</span>
                 </button>
-                <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                <button onclick="switchTab('log')" id="tab-log" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                    <i data-lucide="calendar-days" class="w-4 h-4 hidden sm:block"></i>
+                    <span>Registro</span>
+                </button>
+                <button onclick="switchTab('guide')" id="tab-guide" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
                     <i data-lucide="shield-check" class="w-4 h-4 hidden sm:block"></i>
                     <span>Semáforo</span>
                 </button>
-                <button onclick="switchTab('training')" id="tab-training" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
+                <button onclick="switchTab('training')" id="tab-training" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
                     <i data-lucide="dumbbell" class="w-4 h-4 hidden sm:block"></i>
                     <span>Entreno</span>
                 </button>
@@ -175,6 +179,10 @@
                 </div>
             </div>
 
+        </div>
+
+        <!-- VISTA: REGISTRO DIARIO (todos los días guardados) -->
+        <div id="view-log" class="hidden space-y-5">
             <!-- Registro diario -->
             <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -183,8 +191,8 @@
                             <i data-lucide="calendar-days" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-bold text-sage-900">Registro diario</h2>
-                            <p class="text-xs text-sage-500">Comidas hechas, pasos, entreno y peso de cada día</p>
+                            <h2 class="text-base font-bold text-sage-900">Registro diario</h2>
+                            <p id="log-count" class="text-xs text-sage-500">Comidas, pasos, entreno y peso de cada día</p>
                         </div>
                     </div>
                     <button onclick="downloadLogCsv()" class="px-3 py-2 rounded-xl border border-sage-200 text-sage-800 bg-white hover:bg-sage-50 text-xs font-semibold flex items-center gap-1.5">
@@ -203,6 +211,27 @@
 
         <!-- VISTA 3: SEMÁFORO DIGESTIVO (FRUCTOSA Y SORBITOL) -->
         <div id="view-guide" class="hidden space-y-5">
+            <!-- Pautas de recomposición -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sage-200 card-shadow space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-sage-900">Perder grasa sin perder músculo</h3>
+                        <p class="text-xs text-sage-500">Pautas que acompañan al menú; las cantidades del plan no cambian</p>
+                    </div>
+                </div>
+                <ul class="text-xs sm:text-sm text-sage-700 space-y-2 leading-relaxed">
+                    <li><strong class="text-sage-900">Proteína en cada comida.</strong> Unos 1,6-2 g por kilo de peso al día, repartidos en 4 tomas de 25-40 g. Las raciones de proteína del menú están pensadas para eso: no las recortes.</li>
+                    <li><strong class="text-sage-900">Déficit suave, no dieta de choque.</strong> El ritmo bueno es perder 0,25-0,5 kg por semana. Si la gráfica baja más de 1 kg por semana durante 2-3 semanas, añade una ración de hidratos o de fruta. Ahora el cuerpo necesita energía y proteína para recuperarse.</li>
+                    <li><strong class="text-sage-900">Calcio y vitamina D para el hueso.</strong> 3 raciones al día de lácteos (sin lactosa si te sientan mejor) o equivalentes (yogur, queso fresco batido, queso, sardinas con espina, almendras). Pescado azul 2-3 veces por semana y 15-20 min de sol. Pregunta a tu médico si conviene analizar la vitamina D.</li>
+                    <li><strong class="text-sage-900">Verdura en comida y cena</strong> para la saciedad y la fibra, y agua a lo largo del día según la sed.</li>
+                    <li><strong class="text-sage-900">Alcohol, mejor nada.</strong> Frena la recuperación del músculo y del hueso y suma calorías.</li>
+                    <li><strong class="text-sage-900">Pésate 2-3 mañanas por semana</strong>, en ayunas y después de ir al baño, y fíjate en la tendencia de la gráfica, no en el dato de un día.</li>
+                </ul>
+            </div>
+
             <!-- Alerta Edulcorantes -->
             <div class="bg-rose-50 border border-rose-200 rounded-3xl p-5 flex items-start gap-3.5">
                 <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -292,10 +321,10 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-sage-900">Plan de readaptación</h2>
-                        <p class="text-xs text-sage-500">Avanza de fase solo con el visto bueno de tu médico o fisio</p>
+                        <p class="text-xs text-sage-500">Avanza de fase solo con el visto bueno de tu médico o fisio. Las fechas son orientativas: manda cómo te encuentras.</p>
                     </div>
                 </div>
-                <div id="training-phases" class="grid grid-cols-3 gap-1.5 bg-sand-100 p-1 rounded-2xl"></div>
+                <div id="training-phases" class="grid grid-cols-4 gap-1 bg-sand-100 p-1 rounded-2xl"></div>
                 <p id="training-phase-info" class="text-xs sm:text-sm text-sage-600 leading-relaxed"></p>
                 <div id="training-days" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
             </div>
@@ -558,6 +587,7 @@
             steps: 0,
             weight: null,   // Peso de hoy en kg
             mealsDone: {},  // Comidas marcadas como hechas hoy
+            mealsMissed: {}, // Comidas marcadas como "No cumplido" hoy
             day: null,      // Fecha (AAAA-MM-DD) del día en curso
             log: {}         // Registro diario permanente: { 'AAAA-MM-DD': { meals, steps, weight, training } }
         };
@@ -577,6 +607,7 @@
             appState.steps = 0;
             appState.weight = null;
             appState.mealsDone = {};
+            appState.mealsMissed = {};
             if (appState.training) appState.training.done = { day: today, ids: [] };
             saveState();
             return true;
@@ -596,6 +627,7 @@
                     state.selections = { ...base.selections, ...(parsed.selections || {}) };
                     if (!state.log || typeof state.log !== 'object') state.log = {};
                     if (!state.mealsDone) state.mealsDone = {};
+                    if (!state.mealsMissed) state.mealsMissed = {};
                     // Pasos de la versión anterior (historial de 7 días) al registro permanente
                     (parsed.history || []).forEach(h => {
                         if (h && h.day && h.steps && !state.log[h.day]) state.log[h.day] = { meals: [], steps: h.steps, weight: null, training: [] };
@@ -635,16 +667,16 @@
         }
 
         function switchTab(tabName) {
-            const views = ['planner', 'summary', 'guide', 'training'];
+            const views = ['planner', 'summary', 'log', 'guide', 'training'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const tabEl = document.getElementById(`tab-${v}`);
                 if (v === tabName) {
                     viewEl.classList.remove('hidden');
-                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all';
+                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-semibold bg-white text-sage-800 shadow-sm transition-all';
                 } else {
                     viewEl.classList.add('hidden');
-                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-2 sm:px-4 py-2 rounded-xl text-sm font-medium text-sage-600 hover:text-sage-900 transition-all';
+                    tabEl.className = 'flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-medium text-sage-600 hover:text-sage-900 transition-all';
                 }
             });
 
@@ -654,16 +686,123 @@
             if (tabName === 'training') {
                 renderTraining();
             }
+            if (tabName === 'log') {
+                syncLog();
+                renderHistory();
+            }
             lucide.createIcons();
         }
 
         // ==========================================
         // ENTRENAMIENTO (plan de readaptación por fases)
         // ==========================================
+// Ilustraciones propias (figura de líneas) para los ejercicios
+const FIG_SUP = { head: [13, 55], sh: [22, 57], hip: [56, 58], knee: [72, 42], foot: [86, 62], elbow: [34, 60], hand: [45, 60], floor: true };
+function P(base, over) { return Object.assign({}, base, over); }
+const QUAD = { head: [86, 26], sh: [76, 32], hip: [42, 32], knee: [42, 60], foot: [20, 62], elbow: [76, 46], hand: [76, 60], floor: true };
+const STAND = { head: [60, 9], sh: [60, 18], hip: [60, 40], knee: [61, 51], foot: [60, 63], elbow: [60, 29], hand: [64, 36], floor: true };
+const FIGS = {
+    respira: [P(FIG_SUP, { elbow: [30, 50], hand: [38, 50] })],
+    brazos_atras: [P(FIG_SUP, { elbow: [23, 44], hand: [23, 30] }), P(FIG_SUP, { elbow: [10, 56], hand: [1, 55] })],
+    elev_pierna: [P(FIG_SUP, {}), P(FIG_SUP, { knee2: [58, 38], foot2: [72, 36] })],
+    dead_bug: [P(FIG_SUP, { elbow: [23, 44], hand: [23, 30] }), P(FIG_SUP, { elbow: [10, 56], hand: [1, 55], knee2: [58, 38], foot2: [72, 36], elbow2: [23, 44], hand2: [23, 30] })],
+    puente_goma: [P(FIG_SUP, { band: ['kneeA', 'kneeB'] }), P(FIG_SUP, { hip: [56, 46], knee: [74, 38], sh: [22, 57], band: ['kneeA', 'kneeB'] })],
+    cuadru: [P(QUAD, {})],
+    cuadru_pierna: [P(QUAD, {}), P(QUAD, { knee: [24, 32], foot: [6, 32], knee2: [42, 60], foot2: [20, 62] })],
+    bird_dog: [P(QUAD, {}), P(QUAD, { knee: [24, 32], foot: [6, 32], knee2: [42, 60], foot2: [20, 62], elbow: [90, 37], hand: [104, 40], elbow2: [76, 46], hand2: [76, 60] })],
+    de_pie: [P(STAND, { elbow: [56, 29], hand: [62, 33] })],
+    sentadilla_goma: [P(STAND, { elbow: [66, 27], hand: [70, 22], band: ['kneeA', 'kneeB'] }), P(STAND, { head: [63, 17], sh: [59, 26], hip: [49, 45], knee: [64, 49], foot: [60, 63], elbow: [67, 31], hand: [72, 26], band: ['kneeA', 'kneeB'] })],
+    patada_atras: [P(STAND, { knee: [62, 52], foot: [58, 63], knee2: [60, 51], foot2: [56, 62], band: ['foot', 'foot2'] }), P(STAND, { head: [63, 10], sh: [62, 19], knee: [63, 52], foot: [60, 63], knee2: [52, 50], foot2: [44, 60], band: ['foot', 'foot2'] })],
+    patada_lateral: [
+        { front: true, head: [60, 14], sh: [60, 22], hip: [60, 42], kneeL: [52, 52], footL: [50, 63], kneeR: [68, 52], footR: [70, 63], handL: [56, 36], handR: [64, 36], band: ['footL', 'footR'], floor: true },
+        { front: true, head: [58, 14], sh: [58, 22], hip: [58, 42], kneeL: [52, 52], footL: [52, 63], kneeR: [70, 50], footR: [84, 56], handL: [54, 36], handR: [62, 36], band: ['footL', 'footR'], floor: true }],
+    press_suelo: [P(FIG_SUP, { elbow: [30, 61], hand: [30, 46], db: true }), P(FIG_SUP, { elbow: [24, 44], hand: [24, 30], db: true })],
+    curl_tumbada: [P(FIG_SUP, { elbow: [36, 60], hand: [50, 60], db: true }), P(FIG_SUP, { elbow: [36, 60], hand: [36, 46], db: true })],
+    triceps_tumbada: [P(FIG_SUP, { elbow: [24, 40], hand: [14, 46], db: true }), P(FIG_SUP, { elbow: [24, 42], hand: [24, 28], db: true })],
+    aperturas_suelo: [
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[56, 18], [56, 26], [57, 30]], armR: [[64, 18], [64, 26], [63, 30]], db: true },
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[54, 18], [42, 20], [32, 22]], armR: [[66, 18], [78, 20], [88, 22]], db: true }],
+    goma_aperturas: [
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[54, 18], [52, 26], [56, 30]], armR: [[66, 18], [68, 26], [64, 30]], bandTop: [[56, 30], [64, 30]] },
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[54, 18], [42, 18], [30, 18]], armR: [[66, 18], [78, 18], [90, 18]], bandTop: [[30, 18], [90, 18]] }]
+};
+
+function figLine(pts, cls) {
+    return `<polyline points="${pts.map(p => p.join(',')).join(' ')}" class="${cls}"/>`;
+}
+function figFrame(p) {
+    let s = '';
+    if (p.floor !== false && !p.top) s += `<rect x="0" y="64" width="120" height="4" rx="2" class="fig-mat"/>`;
+    if (p.top) {
+        s += `<rect x="38" y="2" width="44" height="68" rx="4" class="fig-mat-top"/>`;
+        s += figLine([p.sh, p.hip], 'fig-body');
+        s += figLine([[p.hip[0] - 4, p.hip[1]], [p.hip[0] - 5, 56], [p.hip[0] - 5, 66]], 'fig-body');
+        s += figLine([[p.hip[0] + 4, p.hip[1]], [p.hip[0] + 5, 56], [p.hip[0] + 5, 66]], 'fig-body');
+        s += figLine(p.armL, 'fig-body') + figLine(p.armR, 'fig-body');
+        s += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" class="fig-head"/>`;
+        if (p.db) [p.armL[2], p.armR[2]].forEach(h => s += `<rect x="${h[0] - 3.5}" y="${h[1] - 1.8}" width="7" height="3.6" rx="1.2" class="fig-db"/>`);
+        if (p.bandTop) s += figLine(p.bandTop, 'fig-band');
+        return s;
+    }
+    if (p.front) {
+        s += figLine([p.sh, p.hip], 'fig-body');
+        s += figLine([p.hip, p.kneeL, p.footL], 'fig-body') + figLine([p.hip, p.kneeR, p.footR], 'fig-body');
+        s += figLine([p.sh, [p.sh[0] - 5, p.sh[1] + 8], p.handL], 'fig-body') + figLine([p.sh, [p.sh[0] + 5, p.sh[1] + 8], p.handR], 'fig-body');
+    } else {
+        if (p.knee2) s += figLine([p.hip, p.knee2, p.foot2], 'fig-back');
+        if (p.elbow2) s += figLine([p.sh, p.elbow2, p.hand2], 'fig-back');
+        s += figLine([p.sh, p.hip], 'fig-body');
+        s += figLine([p.hip, p.knee, p.foot], 'fig-body');
+        s += figLine([p.sh, p.elbow, p.hand], 'fig-body');
+        if (p.db) s += `<rect x="${p.hand[0] - 1.8}" y="${p.hand[1] - 3.5}" width="3.6" height="7" rx="1.2" class="fig-db"/>`;
+    }
+    s += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" class="fig-head"/>`;
+    if (p.band) {
+        const pt = k => k === 'kneeA' ? [p.knee[0] - 1, p.knee[1] + 3] : k === 'kneeB' ? [p.knee[0] + 2, p.knee[1] + 3] : (k === 'foot2' && !p.foot2 ? p.foot : p[k]);
+        if (p.band[0].startsWith('knee')) s += `<rect x="${p.knee[0] - 3}" y="${p.knee[1] + 1}" width="6" height="3" rx="1" class="fig-band-fill"/>`;
+        else s += figLine([pt(p.band[0]), pt(p.band[1])].map(q => [q[0], q[1] - 3]), 'fig-band');
+    }
+    return s;
+}
+function figSvg(key) {
+    const frames = FIGS[key];
+    if (!frames) return '';
+    return `<div class="flex items-center justify-center gap-1.5 mt-3">` + frames.map((f, i) =>
+        (i ? `<span class="fig-arrow">→</span>` : '') +
+        `<svg viewBox="0 0 120 72" class="fig-svg" role="img" aria-label="Posición ${i === 0 ? 'inicial' : 'final'}">${figFrame(f)}</svg>`).join('') + `</div>`;
+}
+
         const TRAINING = [
             {
-                id: 'f1', name: 'Fase 1', label: 'Reactivar',
-                info: '3 días no seguidos (p. ej. lunes, miércoles y viernes), 40-45 min. Todo con RIR 3-4 y 1\'30" de descanso. Calentamiento: 5 min de bici estática suave o cinta, 10 respiraciones diafragmáticas y 10 basculaciones pélvicas. Sube el peso lo mínimo cuando completes todas las series con el tope de repeticiones.',
+                id: 'f0', name: 'Fase 0', label: 'Proteger', from: '2026-12-01',
+                info: 'Hasta el 27 de diciembre. Lo principal sigue siendo caminar: 3 paseos de 30-40 min y no pasar más de 45-60 min seguidos sentada. Rutina de la fisio todos los días (o como ella te diga). Fuerza tumbada 2-3 días por semana no seguidos, con mancuernas de 1-3 kg o goma: siempre boca arriba, rodillas dobladas y abdomen activado. Para tumbarte y levantarte, gira de lado en bloque, y coge las mancuernas ya tumbada (déjalas junto a las caderas). Recuerda: transverso siempre al soltar el aire, con el vientre hacia dentro, nunca empujando hacia fuera.',
+                days: [
+                    { id: 'A', name: 'Fisio (diaria)', ex: [
+                        ['Respiración con transverso', '10 respiraciones', 'Boca arriba, rodillas dobladas, una mano en las costillas y otra en el abdomen. Al coger aire se abren las costillas; al soltarlo, ombligo hacia dentro.', 'respira'],
+                        ['Transverso + brazos atrás', '2 x 10', 'Al soltar el aire, lleva los brazos estirados hacia atrás. Variante: estirando una goma.', 'brazos_atras'],
+                        ['Transverso + elevar una pierna', '2 x 10 cada pierna', 'Al soltar el aire, sube una rodilla doblada sin que se mueva la pelvis.', 'elev_pierna'],
+                        ['Transverso + brazo y pierna contraria', '2 x 10 cada lado', 'Al soltar el aire, brazo atrás y la pierna contraria arriba.', 'dead_bug'],
+                        ['Puente de glúteo con goma', '2 x 15', 'Goma 4 dedos por encima de las rodillas, siempre estirada. Sube la pelvis al soltar el aire.', 'puente_goma'],
+                        ['Cuadrupedia: respiración con transverso', '10', 'Manos debajo de los hombros y rodillas debajo de las caderas.', 'cuadru'],
+                        ['Cuadrupedia: elevar una pierna', '2 x 10 cada lado', 'Al soltar el aire, estira una pierna atrás sin arquear la lumbar.', 'cuadru_pierna'],
+                        ['Bird dog', '2 x 10 cada lado', 'Solo cuando el anterior te salga estable: pierna atrás y brazo contrario adelante.', 'bird_dog'],
+                        ['De pie: respiración con transverso', '10', 'Rodillas desbloqueadas, peso un poco hacia delante, pecho arriba.', 'de_pie'],
+                        ['Sentadilla con goma', '3 x 15', 'Goma 4 dedos por encima de las rodillas. Baja cogiendo aire y sube soltándolo. Peso atrás y que las rodillas no se vayan hacia dentro.', 'sentadilla_goma'],
+                        ['Patada atrás con goma en los tobillos', '3 x 12 cada pierna', 'Goma 3 dedos por encima del tobillo. La rodilla de apoyo SIEMPRE doblada. Apóyate en la pared si lo necesitas.', 'patada_atras'],
+                        ['Patada lateral en semisentadilla', '2 x 10 cada pierna', 'Alternando: al soltar el aire, peso en una pierna y patada lateral con la otra.', 'patada_lateral']
+                    ]},
+                    { id: 'B', name: 'Fuerza tumbada', ex: [
+                        ['Press de pecho en el suelo', '2 x 12', 'Mancuernas de 1-3 kg. Codos a unos 45º del cuerpo; baja hasta apoyar los codos en el suelo.', 'press_suelo'],
+                        ['Aperturas en el suelo', '2 x 12', 'Mancuernas de 1-2 kg y codos un poco doblados. Abre hasta que los brazos toquen el suelo. (Dibujo visto desde arriba.)', 'aperturas_suelo'],
+                        ['Curl de bíceps tumbada', '2 x 12', 'Codos apoyados en el suelo junto al cuerpo. Sube y baja despacio.', 'curl_tumbada'],
+                        ['Extensión de tríceps tumbada', '2 x 12', 'Brazos hacia el techo; dobla solo los codos hasta llevar la mancuerna junto a la frente.', 'triceps_tumbada'],
+                        ['Aperturas con goma tumbada', '2 x 15', 'Brazos estirados hacia el techo; abre la goma hasta el suelo y vuelve despacio. (Dibujo visto desde arriba.)', 'goma_aperturas']
+                    ]}
+                ]
+            },
+            {
+                id: 'f1', name: 'Fase 1', label: 'Reactivar', from: '2026-12-28',
+                info: 'Desde el 28 de diciembre, después de la revisión médica y con su visto bueno. 3 días no seguidos (p. ej. lunes, miércoles y viernes), 40-45 min. Todo con RIR 3-4 y 1\'30" de descanso. Máquinas con respaldo y pesos ligeros las 2 primeras semanas. Calentamiento: 5 min de cinta o bici estática suave, 10 respiraciones y 10 activaciones abdominales. Sube el peso lo mínimo cuando completes todas las series con el tope de repeticiones.',
                 days: [
                     { id: 'A', name: 'Día A', ex: [
                         ['Puente de glúteo en el suelo', '3 x 12', 'Aguanta 3" arriba, sin arquear la lumbar'],
@@ -678,74 +817,81 @@
                         ['Aducción en máquina (cerrar)', '2 x 15', 'Rango cómodo; para si molesta el sacro'],
                         ['Elevación de talón sentada', '3 x 15', 'Lento, sin rebotes'],
                         ['Remo en máquina con apoyo en el pecho', '3 x 12', 'Nada de remo inclinado'],
-                        ['Elevaciones laterales sentada con respaldo', '2 x 12-15', 'Mancuernas ligeras'],
-                        ['Plancha lateral con rodillas apoyadas', '3 x 15-20" por lado', 'Sube a 30" en 3 semanas']
+                        ['Elevaciones laterales sentada con respaldo', '2 x 12-15', 'Mancuernas ligeras, sin pasar de la altura del hombro'],
+                        ['Plancha frontal con rodillas apoyadas', '3 x 15-20"', 'Desde el 18 de enero, cámbiala por plancha lateral con rodillas']
                     ]},
                     { id: 'C', name: 'Día C', ex: [
                         ['Sentarse y levantarse de un banco alto', '3 x 10', 'Sin peso, tronco recto, baja en 3"'],
-                        ['Patada de glúteo en polea con apoyo', '2 x 12 por lado', 'Sin arquear la lumbar; omitir si molesta el sacro'],
+                        ['Puente de glúteo a una pierna asistido', '2 x 8 por lado', 'Desde el 18 de enero; antes, puente normal. Omitir si molesta el sacro'],
                         ['Extensión de cuádriceps', '2 x 15', ''],
                         ['Jalón al pecho supino', '3 x 12', ''],
                         ['Extensión de tríceps en polea alta', '2 x 15', 'Tronco recto'],
                         ['Curl de bíceps sentada con respaldo', '2 x 12', ''],
-                        ['Dead bug', '3 x 6 por lado', 'Lumbar pegada al suelo']
+                        ['Dead bug', '3 x 6 por lado', 'Lumbar pegada al suelo; empieza solo con piernas']
                     ]}
                 ]
             },
             {
-                id: 'f2', name: 'Fase 2', label: 'Construir',
-                info: '4 días (pierna, torso, pierna, torso). Ejercicios grandes con RIR 2-3 y aislamiento con RIR 1-2, todavía sin fallo. Si aparece carga en el sacro con los ejercicios a una pierna, hazlos a dos piernas durante 2 semanas.',
+                id: 'f2', name: 'Fase 2', label: 'Construir', from: '2027-02-15',
+                info: 'Desde mediados de febrero, si la fase 1 va bien. 4 días (pierna, torso, pierna, torso). Ejercicios grandes con RIR 2-3 y aislamiento con RIR 1-2, todavía sin fallo. Nada de peso sobre los hombros ni por encima de la cabeza. Si aparece carga en el sacro con los ejercicios a una pierna, hazlos a dos piernas durante 2 semanas.',
                 days: [
                     { id: 'S1', name: 'S1 Pierna', ex: [
-                        ['Patada de glúteo en máquina o polea', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
+                        ['Patada de glúteo en máquina con apoyo en el pecho', '1ª 10-12 / 2ª-3ª 12-14', 'Sin arquear la lumbar · RIR 2 · 2\''],
                         ['Belt squat o goblet squat a cajón alto', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 3 · 2\''],
                         ['Curl femoral sentado unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
                         ['Extensión de cuádriceps', '3 x 15', 'Aguanta 1" arriba · RIR 1 · 1\'30"'],
                         ['Abducción en máquina', '3 x 15', 'RIR 1 · 1\'30"'],
-                        ['Plancha frontal', '4 x 20-30"', 'Con rodillas; sin rodillas desde la semana 16']
+                        ['Plancha frontal', '4 x 20-30"', 'Sin rodillas cuando aguantes 3 x 30" con rodillas sin molestias']
                     ]},
                     { id: 'S2', name: 'S2 Torso', ex: [
                         ['Jalón al pecho unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
                         ['Remo en máquina con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
                         ['Press horizontal agarre neutro en máquina', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
                         ['Elevaciones laterales sentada con respaldo', '3 x 12', 'RIR 1 · 1\'30"'],
-                        ['Curl bayesian en polea', '1ª 8-10 / 2ª-3ª 10-12', 'De pie, tronco recto · RIR 1 · 2\''],
+                        ['Curl de bíceps en polea, sentada', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 1 · 2\''],
                         ['Extensión de tríceps en polea alta, barra recta', '3 x 15', 'RIR 1 · 1\'30"']
                     ]},
                     { id: 'S3', name: 'S3 Pierna', ex: [
                         ['Hip thrust en máquina o con mancuerna', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
-                        ['Goblet squat a cajón', '3 x 15', 'RIR 3 · 2\''],
+                        ['Goblet squat a cajón', '3 x 15', 'Mancuerna ligera pegada al pecho · RIR 3 · 2\''],
                         ['Curl femoral sentado', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
                         ['Aducción en máquina', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 2 · 2\''],
                         ['Elevación de talón sentada', '4 x 15', 'RIR 1 · 1\''],
                         ['Bird dog con pausa o pallof press', '3 x 8 por lado', '1\'']
                     ]},
                     { id: 'S4', name: 'S4 Torso', ex: [
-                        ['Press plano en máquina o multipower', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
+                        ['Press plano en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
                         ['Remo en T con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 2 · 2\''],
                         ['Jalón al pecho prono', '1ª 10-12 / 2ª-3ª 12-14', 'RIR 1-2 · 1\'30"'],
-                        ['Press militar sentada con respaldo', '1ª 8-10 / 2ª-3ª 10-12', 'Desde la semana 17 · RIR 3 · 2\''],
+                        ['Elevaciones frontales con cable o disco, sentada', '2 x 12', 'Hasta la altura del hombro; el press militar vuelve en la fase 3'],
                         ['Curl predicador en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'RIR 1 · 2\''],
-                        ['Plancha lateral completa', '3 x 20-30" por lado', '30"']
+                        ['Plancha lateral', '3 x 20-30" por lado', 'Con rodillas apoyadas hasta que aguantes 30" sin molestias']
                     ]}
                 ]
             },
             {
-                id: 'f3', name: 'Fase 3', label: 'Volver',
-                info: 'Vuelta a la rutina de Marta (bloque 4), solo con el alta de tu médico. Lo ideal es que Marta la revise sabiendo tu situación. Sigue sus pautas: técnica perfecta y sobrecarga progresiva.',
+                id: 'f3', name: 'Fase 3', label: 'Volver', from: '2027-04-05',
+                info: 'Desde abril, solo con el alta de tu médico (normalmente tras comprobar en una prueba de imagen que todo ha soldado bien). Vuelta progresiva a la rutina de Marta (bloque 4); lo ideal es que Marta la revise sabiendo tu situación. Técnica perfecta y sobrecarga progresiva.',
                 steps: [
-                    ['Meses 6-7', 'Bloque 4 con los cambios de la fase 2. Vuelven la prensa a 45º (sin despegar la pelvis), el pull through, el press militar sentada y la extensión de tríceps por encima de la cabeza. Aislamiento al fallo; ejercicios grandes con RIR 2.'],
-                    ['Meses 7-9', 'Peso muerto rumano con mancuernas ligero, hack squat y Copenhagen con palanca corta.'],
-                    ['Meses 9-12, con aval médico', 'Sentadilla con barra (alta o frontal), peso muerto rumano con barra y la rutina completa. El peso muerto sumo, la rueda abdominal y el crunch, lo último.']
+                    ['Abril y mayo', 'Bloque 4 con los cambios de la fase 2. Vuelven la prensa a 45º (sin despegar la pelvis), el pull through, el press militar sentada con respaldo y la extensión de tríceps por encima de la cabeza. Aislamiento al fallo; ejercicios grandes con RIR 2.'],
+                    ['Junio y julio', 'Peso muerto rumano con mancuernas ligero, hack squat y Copenhagen con palanca corta.'],
+                    ['Desde agosto, con aval médico', 'Sentadilla con barra (alta o frontal), peso muerto rumano con barra y la rutina completa. El peso muerto sumo, la rueda abdominal, los abdominales tipo crunch y los saltos, lo último.']
                 ]
             }
         ];
 
+        function phaseForDate(dateStr) {
+            let id = TRAINING[0].id;
+            for (const p of TRAINING) if (dateStr >= p.from) id = p.id;
+            return id;
+        }
+
         let trainingDayIdx = 0;
 
         function getTraining() {
-            if (!appState.training) appState.training = { phase: 'f1', loads: {}, done: { day: null, ids: [] } };
+            if (!appState.training) appState.training = { phase: phaseForDate(appState.day || ''), plan: 2, loads: {}, done: { day: null, ids: [] } };
             const t = appState.training;
+            if (t.plan !== 2) { t.phase = phaseForDate(appState.day || ''); t.plan = 2; }
             if (!t.loads) t.loads = {};
             if (!t.done || t.done.day !== appState.day) t.done = { day: appState.day, ids: [] };
             return t;
@@ -788,7 +934,9 @@
                 <button onclick="setTrainingPhase('${p.id}')" class="flex flex-col items-center px-2 py-2 rounded-xl text-xs transition-all ${p.id === phase.id ? 'bg-white text-sage-800 font-semibold shadow-sm' : 'text-sage-600 font-medium'}">
                     <span>${p.name}</span><span class="text-[10px] font-normal text-sage-500">${p.label}</span>
                 </button>`).join('');
-            document.getElementById('training-phase-info').textContent = phase.info;
+            const suggested = phaseForDate(appState.day || '');
+            const sugName = (TRAINING.find(p => p.id === suggested) || TRAINING[0]).name;
+            document.getElementById('training-phase-info').textContent = phase.info + (suggested !== phase.id ? ` (Por fecha te toca la ${sugName}.)` : '');
 
             const daysEl = document.getElementById('training-days');
             const content = document.getElementById('training-content');
@@ -817,12 +965,13 @@
                 <div class="flex items-center justify-between px-1">
                     <p class="text-sm font-bold text-sage-900">${day.name}</p>
                     <p class="text-xs text-sage-500">Hoy: ${doneCount}/${day.ex.length} hechos</p>
-                </div>` + day.ex.map(([name, sets, note], i) => {
+                </div>` + day.ex.map(([name, sets, note, fig], i) => {
                 const exId = `${phase.id}-${day.id}-${i}`;
                 const done = t.done.ids.includes(exId);
                 const load = t.loads[exId] || '';
                 return `
-                <div class="bg-white rounded-2xl p-4 border ${done ? 'border-sage-300 bg-sage-50' : 'border-sand-200'} card-shadow flex items-start gap-3">
+                <div class="bg-white rounded-2xl p-4 border ${done ? 'border-sage-300 bg-sage-50' : 'border-sand-200'} card-shadow">
+                <div class="flex items-start gap-3">
                     <button onclick="toggleExerciseDone('${exId}')" class="mt-0.5 shrink-0 ${done ? 'text-sage-600' : 'text-sand-400'}" title="Marcar como hecho">
                         <i data-lucide="${done ? 'check-circle-2' : 'circle'}" class="w-6 h-6"></i>
                     </button>
@@ -832,6 +981,8 @@
                         ${note ? `<p class="text-xs text-sage-500 mt-0.5">${note}</p>` : ''}
                     </div>
                     <input type="text" inputmode="decimal" placeholder="kg" value="${escapeHtml(load)}" onchange="setExerciseLoad('${exId}', this.value)" class="w-16 shrink-0 text-xs text-center px-2 py-1.5 rounded-lg border border-sand-200 bg-sand-50 text-sage-800 focus:outline-none focus:border-sage-400" title="Peso usado">
+                </div>
+                ${fig ? figSvg(fig) : ''}
                 </div>`;
             }).join('');
             lucide.createIcons();
@@ -891,7 +1042,13 @@
                 const meta = MEAL_META[mealKey];
                 const card = document.createElement('div');
                 const done = !!appState.mealsDone[mealKey];
-                card.className = `bg-white rounded-3xl p-5 sm:p-6 border ${done ? 'border-sage-400 ring-1 ring-sage-300' : 'border-sand-200'} card-shadow flex flex-col justify-between gap-4 transition-all`;
+                const isMissed = !!appState.mealsMissed[mealKey];
+                const missedNote = `
+                    <div class="rounded-2xl border border-dashed border-rose-200 bg-rose-50/60 p-4 text-xs sm:text-sm text-rose-700 flex items-start gap-2">
+                        <i data-lucide="circle-x" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                        <span>Hoy esta comida queda como <strong>no cumplida</strong> en el registro. Elige una opción para volver a activarla.</span>
+                    </div>`;
+                card.className = `bg-white rounded-3xl p-5 sm:p-6 border ${done ? 'border-sage-400 ring-1 ring-sage-300' : isMissed ? 'border-rose-200' : 'border-sand-200'} card-shadow flex flex-col justify-between gap-4 transition-all`;
 
                 // Cabecera de la tarjeta con botones de reordenar
                 let headerHtml = `
@@ -932,31 +1089,58 @@
                     const selectedId = appState.selections[mealKey];
                     const selectedObj = list.find(item => item.id === selectedId) || list[0];
 
-                    // Agrupar opciones por categoría en el select
-                    const categories = [...new Set(list.map(i => i.category))];
-                    let optionsHtml = '';
-                    categories.forEach(cat => {
-                        optionsHtml += `<optgroup label="Opciones ${cat}s">`;
-                        list.filter(i => i.category === cat).forEach(opt => {
-                            optionsHtml += `<option value="${opt.id}" ${opt.id === selectedObj.id ? 'selected' : ''}>[${opt.category}] ${opt.name}</option>`;
-                        });
-                        optionsHtml += `</optgroup>`;
-                    });
+                    const missed = !!appState.mealsMissed[mealKey];
+                    const isOpen = openPicker === mealKey;
+                    const sweet = list.filter(i => i.category === 'Dulce');
+                    const savory = list.filter(i => i.category !== 'Dulce');
+                    const optBtn = opt => {
+                        const sel = !missed && opt.id === selectedObj.id;
+                        return `
+                            <button onclick="updateSingleMeal('${mealKey}', '${opt.id}')"
+                                class="text-left rounded-2xl border px-3.5 py-2.5 text-sm flex items-center justify-between gap-2 transition-all ${sel ? 'bg-sage-600 border-sage-600 text-white font-semibold' : 'bg-white border-sand-200 text-sage-900 hover:bg-sage-50 hover:border-sage-300'}">
+                                <span>${opt.name}</span>
+                                ${sel ? '<i data-lucide="check" class="w-4 h-4 shrink-0"></i>' : ''}
+                            </button>`;
+                    };
+                    const groupHtml = (title, icon, tone, items) => items.length ? `
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="w-6 h-6 rounded-lg ${tone} flex items-center justify-center"><i data-lucide="${icon}" class="w-3.5 h-3.5"></i></span>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-sage-800">${title}</h4>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${items.map(optBtn).join('')}</div>
+                        </div>` : '';
+                    const curIcon = missed ? 'circle-x' : (selectedObj.category === 'Dulce' ? 'cookie' : 'egg');
+                    const curTone = missed ? 'bg-rose-50 text-rose-600' : (selectedObj.category === 'Dulce' ? 'bg-amber-50 text-amber-600' : 'bg-sage-100 text-sage-700');
 
                     bodyHtml = `
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-xs font-semibold text-sage-700 mb-1.5">Elige una opción:</label>
-                                <select onchange="updateSingleMeal('${mealKey}', this.value)"
-                                    class="w-full rounded-2xl border border-sand-300 bg-sand-50/70 px-3.5 py-2.5 text-sm font-medium text-sage-900 focus:outline-none focus:ring-2 focus:ring-sage-500 focus:bg-white transition-all cursor-pointer">
-                                    ${optionsHtml}
-                                </select>
+                                <button onclick="togglePicker('${mealKey}')" aria-expanded="${isOpen}"
+                                    class="w-full flex items-center justify-between gap-3 rounded-2xl border ${isOpen ? 'border-sage-400 bg-white ring-2 ring-sage-200' : 'border-sand-300 bg-sand-50/70'} px-3 py-2.5 text-left transition-all">
+                                    <span class="flex items-center gap-3 min-w-0">
+                                        <span class="w-9 h-9 rounded-xl ${curTone} flex items-center justify-center shrink-0"><i data-lucide="${curIcon}" class="w-4 h-4"></i></span>
+                                        <span class="min-w-0">
+                                            <span class="block text-[11px] font-semibold uppercase tracking-wider ${missed ? 'text-rose-600' : 'text-sage-500'}">${missed ? 'Hoy' : (selectedObj.category === 'Dulce' ? 'Opción dulce' : 'Opción salada')}</span>
+                                            <span class="block text-sm font-semibold text-sage-900">${missed ? 'No cumplido' : selectedObj.name}</span>
+                                        </span>
+                                    </span>
+                                    <i data-lucide="chevron-down" class="w-5 h-5 text-sage-500 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                                </button>
+                                ${isOpen ? `
+                                <div class="mt-2 rounded-2xl border border-sand-200 bg-sand-50/70 p-3 space-y-3">
+                                    <button onclick="updateSingleMeal('${mealKey}', 'none')"
+                                        class="w-full text-left rounded-2xl border border-dashed px-3.5 py-2.5 text-sm flex items-center gap-2 transition-all ${missed ? 'bg-rose-50 border-rose-300 text-rose-700 font-semibold' : 'bg-white border-sand-300 text-sage-600 hover:bg-rose-50 hover:border-rose-300'}">
+                                        <i data-lucide="circle-x" class="w-4 h-4 shrink-0"></i><span>No cumplido</span>
+                                    </button>
+                                    ${groupHtml('Opciones dulces', 'cookie', 'bg-amber-50 text-amber-600', sweet)}
+                                    ${groupHtml('Opciones saladas', 'egg', 'bg-sage-100 text-sage-700', savory)}
+                                </div>` : ''}
                             </div>
+                            ${missed ? missedNote : `
                             <div class="bg-sage-50/70 rounded-2xl p-4 border border-sage-100 space-y-2">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-xs font-bold text-sage-800 uppercase tracking-wider">Ingredientes exactos:</span>
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white text-sage-700 border border-sage-200">${selectedObj.category}</span>
-                                </div>
+                                <span class="text-xs font-bold text-sage-800 uppercase tracking-wider">Ingredientes exactos:</span>
                                 <ul class="space-y-1.5 pt-1">
                                     ${selectedObj.items.map(item => `
                                         <li class="flex items-start gap-2 text-xs sm:text-sm text-sage-800">
@@ -965,7 +1149,7 @@
                                         </li>
                                     `).join('')}
                                 </ul>
-                            </div>
+                            </div>`}
                         </div>
                     `;
                 } else {
@@ -976,7 +1160,11 @@
 
                     bodyHtml = `
                         <div class="space-y-3.5">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="toggleMealMissed('${mealKey}')"
+                                class="w-full text-left rounded-2xl border border-dashed px-3.5 py-2 text-sm flex items-center gap-2 transition-all ${isMissed ? 'bg-rose-50 border-rose-300 text-rose-700 font-semibold' : 'bg-white border-sand-300 text-sage-600 hover:bg-rose-50 hover:border-rose-300'}">
+                                <i data-lucide="${isMissed ? 'circle-x' : 'circle'}" class="w-4 h-4 shrink-0"></i><span>No cumplido</span>
+                            </button>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 ${isMissed ? 'opacity-50' : ''}">
                                 <div>
                                     <label class="block text-xs font-semibold text-sage-700 mb-1">1. Fuente de Proteína:</label>
                                     <select onchange="updateModularMeal('${mealKey}', 'protein', this.value)"
@@ -997,6 +1185,7 @@
                                 </div>
                             </div>
 
+                            ${isMissed ? missedNote : `
                             <!-- Resumen Visual del Plato -->
                             <div class="bg-sage-50/70 rounded-2xl p-4 border border-sage-100 space-y-2">
                                 <span class="text-xs font-bold text-sage-800 uppercase tracking-wider block">Tu plato combinado:</span>
@@ -1021,7 +1210,7 @@
                                         }
                                     </li>
                                 </ul>
-                            </div>
+                            </div>`}
                         </div>
                     `;
                 }
@@ -1036,14 +1225,43 @@
         // ==========================================
         // ACCIONES DE INTERCAMBIO Y ACTUALIZACIÓN
         // ==========================================
+        let openPicker = null; // desplegable de opciones abierto (desayuno o snack)
+
+        function togglePicker(mealKey) {
+            openPicker = openPicker === mealKey ? null : mealKey;
+            renderMeals();
+        }
+
+        function setMealMissed(mealKey, missed) {
+            if (rolloverIfNewDay()) renderDaily();
+            appState.mealsMissed[mealKey] = missed;
+            if (missed) appState.mealsDone[mealKey] = false;
+        }
+
+        function toggleMealMissed(mealKey) {
+            const missed = !appState.mealsMissed[mealKey];
+            setMealMissed(mealKey, missed);
+            saveState();
+            renderMeals();
+            if (missed) showToast('Comida marcada como no cumplida');
+        }
+
         function updateSingleMeal(mealKey, value) {
-            appState.selections[mealKey] = value;
+            openPicker = null;
+            if (value === 'none') {
+                setMealMissed(mealKey, true);
+                showToast('Comida marcada como no cumplida');
+            } else {
+                appState.selections[mealKey] = value;
+                setMealMissed(mealKey, false);
+            }
             saveState();
             renderMeals();
         }
 
         function updateModularMeal(mealKey, macro, value) {
             appState.selections[mealKey][macro] = value;
+            setMealMissed(mealKey, false);
             saveState();
             renderMeals();
         }
@@ -1097,6 +1315,9 @@
         function buildSummaryData() {
             return appState.mealOrder.map((mealKey, idx) => {
                 const meta = MEAL_META[mealKey];
+                if ((appState.mealsMissed || {})[mealKey]) {
+                    return { key: mealKey, order: idx + 1, title: meta.title, subtitle: 'No cumplido', lines: [], missed: true };
+                }
                 if (mealKey === 'breakfast' || mealKey === 'snack') {
                     const list = mealKey === 'breakfast' ? PLAN_DATA.breakfasts : PLAN_DATA.snacks;
                     const obj = list.find(i => i.id === appState.selections[mealKey]) || list[0];
@@ -1152,14 +1373,14 @@
         function syncLog() {
             if (!appState.log) appState.log = {};
             const key = appState.day || todayKey();
-            const meals = buildSummaryData().map(b => ({ key: b.key, title: b.title, desc: b.subtitle, done: !!(appState.mealsDone || {})[b.key] }));
+            const meals = buildSummaryData().map(b => ({ key: b.key, title: b.title, desc: b.subtitle, done: !!(appState.mealsDone || {})[b.key], missed: !!b.missed }));
             const t = appState.training || { done: { ids: [] }, loads: {} };
             const ids = (t.done && t.done.day === key) ? t.done.ids : [];
             const training = ids.map(id => {
                 const ex = findExercise(id);
                 return ex ? { name: ex.name, day: ex.day, phase: ex.phase, kg: (t.loads || {})[id] || '' } : null;
             }).filter(Boolean);
-            const hasData = meals.some(m => m.done) || appState.steps > 0 || appState.weight != null || training.length;
+            const hasData = meals.some(m => m.done || m.missed) || appState.steps > 0 || appState.weight != null || training.length;
             if (hasData) appState.log[key] = { meals, steps: appState.steps, weight: appState.weight, training };
             else delete appState.log[key];
         }
@@ -1167,6 +1388,7 @@
         function toggleMealDone(mealKey) {
             if (rolloverIfNewDay()) renderDaily();
             appState.mealsDone[mealKey] = !appState.mealsDone[mealKey];
+            if (appState.mealsDone[mealKey]) appState.mealsMissed[mealKey] = false;
             saveState();
             renderMeals();
             const n = Object.values(appState.mealsDone).filter(Boolean).length;
@@ -1242,43 +1464,85 @@
                 </div>`;
         }
 
+        function fullDate(key) {
+            const [y, m, d] = key.split('-').map(Number);
+            const txt = new Date(y, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            return txt.charAt(0).toUpperCase() + txt.slice(1);
+        }
+
+        function relativeDay(key) {
+            if (key === appState.day) return 'Hoy';
+            const [y, m, d] = (appState.day || todayKey()).split('-').map(Number);
+            const prev = new Date(y, m - 1, d - 1);
+            const prevKey = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
+            return key === prevKey ? 'Ayer' : '';
+        }
+
         function renderHistory() {
             const container = document.getElementById('history-content');
             if (!container) return;
             renderWeightChart();
             const days = Object.keys(appState.log || {}).sort().reverse();
+            const countEl = document.getElementById('log-count');
+            if (countEl) countEl.textContent = days.length
+                ? `${days.length} ${days.length === 1 ? 'día guardado' : 'días guardados'} · desde el ${formatDay(days[days.length - 1])}`
+                : 'Comidas, pasos, entreno y peso de cada día';
             if (!days.length) {
-                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Todavía no hay nada registrado. Marca las comidas como hechas, los ejercicios del entreno, los pasos o el peso y aparecerán aquí, día a día.</p>`;
+                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Todavía no hay nada registrado. Marca las comidas como hechas o no cumplidas, los ejercicios del entreno, los pasos o el peso y aparecerán aquí, día a día y con su fecha.</p>`;
                 return;
             }
-            container.innerHTML = `<div class="divide-y divide-sand-100">` + days.map(d => {
+            let lastMonth = '';
+            container.innerHTML = days.map((d, idx) => {
                 const e = appState.log[d];
-                const mealsDone = (e.meals || []).filter(m => m.done).length;
+                const [y, m, dd] = d.split('-').map(Number);
+                const date = new Date(y, m - 1, dd);
+                const month = date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+                const monthHtml = month !== lastMonth
+                    ? `<h3 class="text-xs font-bold uppercase tracking-wider text-sage-500 ${idx ? 'pt-4' : ''} pb-1">${month}</h3>` : '';
+                lastMonth = month;
+                const meals = e.meals || [];
+                const mealsDone = meals.filter(x => x.done).length;
+                const mealsMissed = meals.filter(x => x.missed).length;
+                const rel = relativeDay(d);
                 const chips = [
                     `<span class="px-2 py-0.5 rounded-full ${mealsDone === 4 ? 'bg-sage-600 text-white' : 'bg-sand-100 text-sage-700'}">Comidas ${mealsDone}/4</span>`,
+                    mealsMissed ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">${mealsMissed} no cumplida${mealsMissed > 1 ? 's' : ''}</span>` : '',
                     `<span class="px-2 py-0.5 rounded-full ${e.steps >= 10000 ? 'bg-sage-600 text-white' : 'bg-sand-100 text-sage-700'}">${(e.steps || 0).toLocaleString('es-ES')} pasos</span>`,
                     e.training && e.training.length ? `<span class="px-2 py-0.5 rounded-full bg-sage-100 text-sage-800">Entreno ${e.training.length} ej.</span>` : '',
                     e.weight != null ? `<span class="px-2 py-0.5 rounded-full bg-white border border-sage-200 text-sage-800">${fmtKg(e.weight)} kg</span>` : ''
                 ].join('');
-                const mealsHtml = (e.meals || []).map(m => `
-                    <li class="flex items-start gap-2 ${m.done ? 'text-sage-800' : 'text-sage-400'}">
-                        <span class="shrink-0 w-4">${m.done ? '✓' : '–'}</span><span><strong>${m.title}:</strong> ${m.desc}</span>
-                    </li>`).join('');
+                const mealsHtml = meals.map(x => {
+                    const tone = x.done ? 'text-sage-800' : x.missed ? 'text-rose-700' : 'text-sage-400';
+                    const icon = x.done ? 'check-circle-2' : x.missed ? 'circle-x' : 'circle';
+                    const desc = x.missed ? 'No cumplido' : x.done ? x.desc : `${x.desc} <em class="not-italic text-[11px]">(sin marcar)</em>`;
+                    return `<li class="flex items-start gap-2 ${tone}"><i data-lucide="${icon}" class="w-4 h-4 shrink-0 mt-0.5"></i><span><strong>${x.title}:</strong> ${desc}</span></li>`;
+                }).join('');
                 const trHtml = (e.training || []).map(x => `
-                    <li class="flex items-start gap-2 text-sage-800"><span class="shrink-0 w-4">✓</span><span>${x.name}${x.kg ? ` · <strong>${escapeHtml(x.kg)} kg</strong>` : ''}</span></li>`).join('');
+                    <li class="flex items-start gap-2 text-sage-800"><i data-lucide="check" class="w-4 h-4 shrink-0 mt-0.5 text-sage-600"></i><span>${x.name}${x.kg ? ` · <strong>${escapeHtml(x.kg)} kg</strong>` : ''}</span></li>`).join('');
                 const trDay = e.training && e.training.length ? `${e.training[0].phase} · ${e.training[0].day}` : '';
-                return `
-                <details class="py-2.5 group">
-                    <summary class="flex flex-wrap items-center gap-x-3 gap-y-1.5 cursor-pointer list-none">
-                        <span class="text-sm font-bold text-sage-900 capitalize w-28 shrink-0">${d === appState.day ? 'Hoy' : formatDay(d)}</span>
-                        <span class="flex flex-wrap gap-1.5 text-[11px] font-semibold">${chips}</span>
+                return monthHtml + `
+                <details class="rounded-2xl border ${rel === 'Hoy' ? 'border-sage-300 bg-sage-50/40' : 'border-sand-200 bg-white'} mb-2 group" ${idx === 0 ? 'open' : ''}>
+                    <summary class="flex items-center gap-3 p-3 cursor-pointer list-none">
+                        <span class="w-12 h-12 rounded-xl ${rel === 'Hoy' ? 'bg-sage-600 text-white' : 'bg-sand-100 text-sage-800'} flex flex-col items-center justify-center shrink-0 leading-none">
+                            <span class="text-lg font-bold">${dd}</span>
+                            <span class="text-[10px] font-semibold uppercase mt-0.5">${date.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '')}</span>
+                        </span>
+                        <span class="flex-1 min-w-0 space-y-1.5">
+                            <span class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-sage-900">${fullDate(d)}</span>
+                                ${rel ? `<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-sage-100 text-sage-700">${rel}</span>` : ''}
+                            </span>
+                            <span class="flex flex-wrap gap-1.5 text-[11px] font-semibold">${chips}</span>
+                        </span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-sage-400 shrink-0 transition-transform group-open:rotate-180"></i>
                     </summary>
-                    <div class="mt-2 ml-1 space-y-2 text-xs sm:text-sm">
-                        ${mealsHtml ? `<ul class="space-y-1">${mealsHtml}</ul>` : ''}
+                    <div class="px-3 pb-3 pt-2 mx-3 mb-1 border-t border-sand-100 space-y-2 text-xs sm:text-sm">
+                        ${mealsHtml ? `<ul class="space-y-1.5">${mealsHtml}</ul>` : '<p class="text-xs text-sage-500">Sin comidas registradas este día.</p>'}
                         ${trHtml ? `<p class="text-xs font-semibold text-sage-600 pt-1">${trDay}</p><ul class="space-y-1">${trHtml}</ul>` : ''}
                     </div>
                 </details>`;
-            }).join('') + `</div>`;
+            }).join('');
+            lucide.createIcons();
         }
 
         function csvCell(v) {
@@ -1301,7 +1565,7 @@
             const head = ['Fecha', 'Peso (kg)', 'Pasos', 'Comidas hechas', 'Desayuno', 'Comida', 'Merienda', 'Cena', 'Entreno', 'Ejercicios (kg)'];
             const rows = Object.keys(appState.log).sort().map(d => {
                 const e = appState.log[d];
-                const meal = k => { const m = (e.meals || []).find(x => x.key === k); return m && m.done ? m.desc : ''; };
+                const meal = k => { const m = (e.meals || []).find(x => x.key === k); return m && m.done ? m.desc : (m && m.missed ? 'No cumplido' : ''); };
                 const tr = e.training || [];
                 return [d, e.weight != null ? fmtKg(e.weight) : '', e.steps || 0, (e.meals || []).filter(m => m.done).length,
                     meal('breakfast'), meal('lunch'), meal('snack'), meal('dinner'),
@@ -1328,6 +1592,7 @@
                 appState.log = { ...data.log, ...appState.log };
                 saveState();
                 renderSummary();
+                renderHistory();
                 renderWeight();
                 lucide.createIcons();
                 showToast('Copia restaurada');
@@ -1335,15 +1600,14 @@
         }
 
         function renderSummary() {
-            renderHistory();
             const container = document.getElementById('summary-content');
             const summaryList = buildSummaryData();
 
             container.innerHTML = summaryList.map(block => `
-                <div class="border-l-4 border-sage-500 pl-4 py-1 space-y-1.5">
+                <div class="border-l-4 ${block.missed ? 'border-rose-300' : 'border-sage-500'} pl-4 py-1 space-y-1.5">
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-sage-100 text-sage-800">${block.order}. ${block.title}</span>
-                        <h3 class="text-base font-bold text-sage-900">${block.subtitle}</h3>
+                        <h3 class="text-base font-bold ${block.missed ? 'text-rose-600' : 'text-sage-900'}">${block.subtitle}</h3>
                     </div>
                     <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                         ${block.lines.map(line => `
@@ -1395,6 +1659,10 @@
             if (!document.getElementById('view-training').classList.contains('hidden')) renderTraining();
             if (!document.getElementById('view-summary').classList.contains('hidden')) {
                 renderSummary();
+                lucide.createIcons();
+            }
+            if (!document.getElementById('view-log').classList.contains('hidden')) {
+                renderHistory();
                 lucide.createIcons();
             }
         }
