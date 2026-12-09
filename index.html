@@ -716,6 +716,10 @@ const FIGS = {
     patada_lateral: [
         { front: true, head: [60, 14], sh: [60, 22], hip: [60, 42], kneeL: [52, 52], footL: [50, 63], kneeR: [68, 52], footR: [70, 63], handL: [56, 36], handR: [64, 36], band: ['footL', 'footR'], floor: true },
         { front: true, head: [58, 14], sh: [58, 22], hip: [58, 42], kneeL: [52, 52], footL: [52, 63], kneeR: [70, 50], footR: [84, 56], handL: [54, 36], handR: [62, 36], band: ['footL', 'footR'], floor: true }],
+    sentadilla_cajon: [P(STAND, { elbow: [56, 29], hand: [62, 33], box: true }), P(STAND, { head: [61, 19], sh: [57, 27], hip: [47, 46], knee: [59, 49], foot: [60, 63], elbow: [64, 32], hand: [72, 31], box: true })],
+    zancada_apoyo: [
+        P(STAND, { hip: [60, 40], knee: [65, 51], foot: [70, 63], knee2: [53, 51], foot2: [46, 62], elbow: [69, 27], hand: [79, 31], chair: true }),
+        P(STAND, { head: [58, 19], sh: [58, 28], hip: [58, 50], knee: [70, 50], foot: [70, 63], knee2: [57, 62], foot2: [46, 62], elbow: [68, 33], hand: [79, 33], chair: true, angles: [[59.5, 57.5], [46, 59]] })],
     press_suelo: [P(FIG_SUP, { elbow: [30, 61], hand: [30, 46], db: true }), P(FIG_SUP, { elbow: [24, 44], hand: [24, 30], db: true })],
     curl_tumbada: [P(FIG_SUP, { elbow: [36, 60], hand: [50, 60], db: true }), P(FIG_SUP, { elbow: [36, 60], hand: [36, 46], db: true })],
     triceps_tumbada: [P(FIG_SUP, { elbow: [24, 40], hand: [14, 46], db: true }), P(FIG_SUP, { elbow: [24, 42], hand: [24, 28], db: true })],
@@ -733,6 +737,8 @@ function figLine(pts, cls) {
 function figFrame(p) {
     let s = '';
     if (p.floor !== false && !p.top) s += `<rect x="0" y="64" width="120" height="4" rx="2" class="fig-mat"/>`;
+    if (p.box) s += `<rect x="33" y="49" width="19" height="15" rx="1.5" class="fig-mat"/>`;
+    if (p.chair) s += figLine([[80, 64], [80, 30]], 'fig-back') + figLine([[80, 48], [94, 48], [94, 64]], 'fig-back');
     if (p.top) {
         s += `<rect x="38" y="2" width="44" height="68" rx="4" class="fig-mat-top"/>`;
         s += figLine([p.sh, p.hip], 'fig-body');
@@ -757,6 +763,7 @@ function figFrame(p) {
         if (p.db) s += `<rect x="${p.hand[0] - 1.8}" y="${p.hand[1] - 3.5}" width="3.6" height="7" rx="1.2" class="fig-db"/>`;
     }
     s += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" class="fig-head"/>`;
+    if (p.angles) p.angles.forEach(a => s += `<text x="${a[0]}" y="${a[1]}" style="font-size:4.5px;font-weight:600;fill:#6b7280">90°</text>`);
     if (p.band) {
         const pt = k => k === 'kneeA' ? [p.knee[0] - 1, p.knee[1] + 3] : k === 'kneeB' ? [p.knee[0] + 2, p.knee[1] + 3] : (k === 'foot2' && !p.foot2 ? p.foot : p[k]);
         if (p.band[0].startsWith('knee')) s += `<rect x="${p.knee[0] - 3}" y="${p.knee[1] + 1}" width="6" height="3" rx="1" class="fig-band-fill"/>`;
@@ -775,7 +782,7 @@ function figSvg(key) {
         const TRAINING = [
             {
                 id: 'f0', name: 'Fase 0', label: 'Proteger', from: '2026-12-01',
-                info: 'Hasta el 27 de diciembre. Lo principal sigue siendo caminar: 3 paseos de 30-40 min y no pasar más de 45-60 min seguidos sentada. Rutina de la fisio todos los días (o como ella te diga). Fuerza tumbada 2-3 días por semana no seguidos, con mancuernas de 1-3 kg o goma: siempre boca arriba, rodillas dobladas y abdomen activado. Para tumbarte y levantarte, gira de lado en bloque, y coge las mancuernas ya tumbada (déjalas junto a las caderas). Recuerda: transverso siempre al soltar el aire, con el vientre hacia dentro, nunca empujando hacia fuera.',
+                info: 'Hasta el 27 de diciembre. Cardio: caminar 2-3 veces al día, 30-40 min cada vez, y no pasar más de 45-60 min seguidos sentada. Rutina de la fisio todos los días (o como ella te diga). Gimnasio como la rutina de Marta (bloque 4): pierna, torso 1, pierna, torso 2, con poco peso y RIR 3-4. Torso solo en máquinas o sentada con respaldo, bien reguladas y con transverso activo en todos los ejercicios. Todavía nada por encima de la cabeza. Recuerda: transverso siempre al soltar el aire, con el vientre hacia dentro, nunca empujando hacia fuera.',
                 days: [
                     { id: 'A', name: 'Fisio (diaria)', ex: [
                         ['Respiración con transverso', '10 respiraciones', 'Boca arriba, rodillas dobladas, una mano en las costillas y otra en el abdomen. Al coger aire se abren las costillas; al soltarlo, ombligo hacia dentro.', 'respira'],
@@ -791,12 +798,25 @@ function figSvg(key) {
                         ['Patada atrás con goma en los tobillos', '3 x 12 cada pierna', 'Goma 3 dedos por encima del tobillo. La rodilla de apoyo SIEMPRE doblada. Apóyate en la pared si lo necesitas.', 'patada_atras'],
                         ['Patada lateral en semisentadilla', '2 x 10 cada pierna', 'Alternando: al soltar el aire, peso en una pierna y patada lateral con la otra.', 'patada_lateral']
                     ]},
-                    { id: 'B', name: 'Fuerza tumbada', ex: [
-                        ['Press de pecho en el suelo', '2 x 12', 'Mancuernas de 1-3 kg. Codos a unos 45º del cuerpo; baja hasta apoyar los codos en el suelo.', 'press_suelo'],
-                        ['Aperturas en el suelo', '2 x 12', 'Mancuernas de 1-2 kg y codos un poco doblados. Abre hasta que los brazos toquen el suelo. (Dibujo visto desde arriba.)', 'aperturas_suelo'],
-                        ['Curl de bíceps tumbada', '2 x 12', 'Codos apoyados en el suelo junto al cuerpo. Sube y baja despacio.', 'curl_tumbada'],
-                        ['Extensión de tríceps tumbada', '2 x 12', 'Brazos hacia el techo; dobla solo los codos hasta llevar la mancuerna junto a la frente.', 'triceps_tumbada'],
-                        ['Aperturas con goma tumbada', '2 x 15', 'Brazos estirados hacia el techo; abre la goma hasta el suelo y vuelve despacio. (Dibujo visto desde arriba.)', 'goma_aperturas']
+                    { id: 'P', name: 'Pierna', ex: [
+                        ['Sentadilla a cajón o banco', '3 x 10', 'Cajón o banco detrás. Coge aire y baja despacio hasta rozarlo con el glúteo; activa el transverso (ombligo hacia dentro) y sube soltando el aire. Peso en los talones y rodillas en línea con los pies.', 'sentadilla_cajon'],
+                        ['Zancada estática con apoyo', '2 x 8 cada pierna', 'Sin moverte del sitio: un pie delante y otro detrás, con una mano en una silla o en la pared. Baja en vertical hasta que las dos rodillas queden a 90º (la de delante encima del tobillo) y sube soltando el aire con el transverso activo.', 'zancada_apoyo'],
+                        ['Patada de glúteo en polea (o con goma)', '3 x 12 cada pierna', 'Con muy poco peso, de pie y agarrada a la máquina. Rodilla de apoyo un poco doblada; aprieta el glúteo y mantén el transverso activo para que la pelvis y la lumbar no se muevan. Si no hay polea, hazla con la goma en los tobillos.', 'patada_atras']
+                    ]},
+                    { id: 'T1', name: 'Torso 1', ex: [
+                        ['Jalón al pecho unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'Sentada con los muslos bien sujetos. Transverso activo antes de tirar y tronco quieto, sin girar · RIR 3 · 1\'30"'],
+                        ['Remo en máquina con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho pegado al apoyo; tira con los codos sin arquear la lumbar · RIR 3 · 2\''],
+                        ['Press horizontal agarre neutro en máquina', '1ª 10-12 / 2ª-3ª 12-14', 'Espalda apoyada y asiento a la altura del pecho. Empuja soltando el aire · RIR 3 · 2\''],
+                        ['Elevaciones laterales sentada con respaldo', '3 x 12', 'Peso ligero, sin pasar de la altura del hombro · RIR 3 · 1\'30"'],
+                        ['Curl de bíceps en polea, sentada', '1ª 8-10 / 2ª-3ª 10-12', 'En lugar del curl bayesian de pie. Espalda apoyada y codos quietos · RIR 3 · 2\''],
+                        ['Extensión de tríceps en polea alta, barra recta', '3 x 15', 'Tronco recto, abdomen activo y codos pegados al cuerpo · RIR 3 · 1\'30"']
+                    ]},
+                    { id: 'T2', name: 'Torso 2', ex: [
+                        ['Press plano en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'Espalda apoyada y pies en el suelo, sin arquear la lumbar · RIR 3 · 2\''],
+                        ['Remo en T con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho pegado al apoyo todo el rato · RIR 3 · 2\''],
+                        ['Jalón al pecho prono', '1ª 10-12 / 2ª-3ª 12-14', 'Sin balancear el tronco · RIR 3 · 1\'30"'],
+                        ['Elevaciones frontales sentada', '2 x 12', 'En lugar del press militar: hasta la altura del hombro, con respaldo · RIR 3 · 2\''],
+                        ['Curl predicador en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho apoyado en el soporte · RIR 3 · 2\'']
                     ]}
                 ]
             },
