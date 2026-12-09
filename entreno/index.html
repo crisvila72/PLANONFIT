@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi semana de entreno</title>
+<meta name="theme-color" content="#c0562f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Entreno">
 <meta name="claude:search" content="Planificador semanal de ejercicios del día 1 al día 7, con paseos de cardio, rutina diaria de fisioterapia, días de pierna, días de torso en máquinas y día de descanso. Cada ejercicio lleva series, indicaciones y un dibujo de la postura, y se marca como hecho. Parecido a una app de rutina de gimnasio o un plan de readaptación.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -253,6 +258,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.kg; if (k) { st.kg[k] = e.target.value.trim(); save(); } });
 render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
 }
 </script>
 </body>
