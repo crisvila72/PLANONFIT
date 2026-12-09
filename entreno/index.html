@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi semana de entreno</title>
+<meta name="claude:search" content="Planificador semanal de ejercicios del día 1 al día 7, con paseos de cardio, rutina diaria de fisioterapia, días de pierna, días de torso en máquinas y día de descanso. Cada ejercicio lleva series, indicaciones y un dibujo de la postura, y se marca como hecho. Parecido a una app de rutina de gimnasio o un plan de readaptación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tranquilo y claro, como una hoja de rutina que te da tu entrenadora.
+   IDEA: la semana en una tira de 7 días; cada día, su hoja con lo que toca.
+   PICTURE: la tira de la semana con colores por tipo de día, y los dibujos de cada ejercicio.
+   COLOUR and TYPE: verde salvia de la app de Cristina, arena, acento terracota para torso; Inter.
+   LAYOUT: una columna de móvil; arriba la semana, debajo el día elegido por bloques. */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f5,#141a15);--card:light-dark(#fff,#1d251e);--ink:light-dark(#253627,#e6ede6);--soft:light-dark(#5d7560,#a9bfa9);--line:light-dark(#ebe5da,#2d382e);--sage:#3f5f43;--leg:#4f7a54;--top:#b8694a;--cardio:#c99a2e;--rest:#8a948b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:32px;line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 18px;font-size:15px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.dbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 2px 9px;cursor:pointer;font:inherit;text-align:center;min-height:44px;position:relative}
+.dbtn b{display:block;font-size:13px}.dbtn small{display:block;font-size:11px;color:var(--soft)}
+.dbtn i{display:block;height:6px;border-radius:3px;margin:7px 8px 0;background:var(--c)}
+.dbtn .lbl{display:block;font-size:11px;font-style:normal;margin-top:4px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.dbtn.on{border-color:var(--sage);box-shadow:0 0 0 2px var(--sage) inset}
+.dbtn .today{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--sage);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px}
+.dbtn:focus-visible,.chk:focus-visible,.walk:focus-visible{outline:3px solid var(--cardio);outline-offset:2px}
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 2px 4px}
+.dayhead h2{font-size:24px;margin:0;line-height:1.15}
+.dayhead span{color:var(--soft);font-size:14px}
+.note{color:var(--soft);font-size:15px;margin:2px 2px 16px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;border-top:5px solid var(--c)}
+.block h3{font-size:17px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px}
+.block h3 em{font-style:normal;font-weight:500;font-size:13px;color:var(--soft);white-space:nowrap}
+.block .bnote{font-size:14px;color:var(--soft);margin:0 0 6px}
+.ex{border-top:1px solid var(--line);padding:14px 0 4px}
+.ex:first-of-type{border-top:0}
+.exrow{display:flex;gap:12px;align-items:flex-start}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #c9b89c;background:transparent;cursor:pointer;margin-top:2px;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:700}
+.chk.done{background:var(--sage);border-color:var(--sage)}
+.ex .t{flex:1}.ex .n{font-weight:600;font-size:16px}.ex.done .n{text-decoration:line-through;color:var(--soft)}
+.ex .s{font-size:14px;margin-top:1px}.ex .d{font-size:14px;color:var(--soft);margin-top:2px}
+.kg{width:64px;flex:none;font:inherit;font-size:16px;text-align:center;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.walks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.walk{flex:1 1 90px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.walk.done{background:var(--cardio);border-color:var(--cardio);color:#fff;font-weight:600}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}.more{display:inline-block;font-size:14px;font-weight:600;color:var(--sage);padding:6px 0}details[open] .more{margin-bottom:4px}
+.prog{font-size:13px;color:var(--soft)}
+.fig-svg{width:47%;max-width:220px;background:#f7f5f0;border-radius:10px}.fig-body{fill:none;stroke:#3f5f43;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.fig-back{fill:none;stroke:#a9bfa9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.fig-head{fill:#3f5f43}.fig-mat{fill:#e8c9c4}.fig-mat-top{fill:#f3e3df}.fig-db{fill:#7a6a55}.fig-band{fill:none;stroke:#e11d48;stroke-width:1.8;stroke-linecap:round}.fig-band-fill{fill:#e11d48}.fig-arrow{color:#9ca3af;font-size:14px}
+.flex{display:flex}.items-center{align-items:center}.justify-center{justify-content:center}.gap-1\.5{gap:6px}.mt-3{margin-top:12px}
+.rules{border-radius:16px;padding:14px 16px;margin-top:18px;font-size:14px;background:light-dark(#f1ede4,#232b23)}
+.rules.alarm{background:light-dark(#fdecee,#3a1f24);color:light-dark(#9f1239,#fecdd3)}
+.rules p{margin:2px 0}
+@media(max-width:480px){h1{font-size:28px}.week{gap:4px}.dbtn .lbl{font-size:10px}.dbtn b{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.chk,.walk,.dbtn{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Mi semana de entreno</h1>
+<p class="sub" id="phase">Fase actual, hasta el 27 de diciembre. Cardio y fisio todos los días; pierna y torso en días alternos.</p>
+<nav class="week" id="week" aria-label="Días de la semana"></nav>
+<div class="dayhead"><h2 id="dtitle"></h2><span id="dprog"></span></div>
+<p class="note" id="dnote"></p>
+<div id="blocks"></div>
+<div class="rules"><p><b>Reglas de todas las sesiones</b></p><p>Transverso siempre activo al soltar el aire, con el vientre hacia dentro. Espalda neutra y apoyada; nada de doblar, girar ni cargar peso sobre los hombros, y nada por encima de la cabeza. Sin llegar al fallo: RIR 3 = acabar la serie pudiendo hacer 3 repeticiones más. Molestia máxima 2-3 sobre 10, y que al día siguiente no estés peor; si lo estás, repite la semana anterior.</p></div>
+<div class="rules alarm"><p><b>Para y avisa a tu médico si notas</b></p><p>Dolor que baja por la pierna, hormigueo, entumecimiento o pérdida de fuerza; cambios al orinar o adormecimiento en la zona genital (urgencia); fiebre; o dolor que va a más cada semana o te despierta por la noche.</p></div>
+</div>
+<script>
+{
+// Ilustraciones propias (figura de líneas) para los ejercicios
+const FIG_SUP = { head: [13, 55], sh: [22, 57], hip: [56, 58], knee: [72, 42], foot: [86, 62], elbow: [34, 60], hand: [45, 60], floor: true };
+function P(base, over) { return Object.assign({}, base, over); }
+const QUAD = { head: [86, 26], sh: [76, 32], hip: [42, 32], knee: [42, 60], foot: [20, 62], elbow: [76, 46], hand: [76, 60], floor: true };
+const STAND = { head: [60, 9], sh: [60, 18], hip: [60, 40], knee: [61, 51], foot: [60, 63], elbow: [60, 29], hand: [64, 36], floor: true };
+const FIGS = {
+    respira: [P(FIG_SUP, { elbow: [30, 50], hand: [38, 50] })],
+    brazos_atras: [P(FIG_SUP, { elbow: [23, 44], hand: [23, 30] }), P(FIG_SUP, { elbow: [10, 56], hand: [1, 55] })],
+    elev_pierna: [P(FIG_SUP, {}), P(FIG_SUP, { knee2: [58, 38], foot2: [72, 36] })],
+    dead_bug: [P(FIG_SUP, { elbow: [23, 44], hand: [23, 30] }), P(FIG_SUP, { elbow: [10, 56], hand: [1, 55], knee2: [58, 38], foot2: [72, 36], elbow2: [23, 44], hand2: [23, 30] })],
+    puente_goma: [P(FIG_SUP, { band: ['kneeA', 'kneeB'] }), P(FIG_SUP, { hip: [56, 46], knee: [74, 38], sh: [22, 57], band: ['kneeA', 'kneeB'] })],
+    cuadru: [P(QUAD, {})],
+    cuadru_pierna: [P(QUAD, {}), P(QUAD, { knee: [24, 32], foot: [6, 32], knee2: [42, 60], foot2: [20, 62] })],
+    bird_dog: [P(QUAD, {}), P(QUAD, { knee: [24, 32], foot: [6, 32], knee2: [42, 60], foot2: [20, 62], elbow: [90, 37], hand: [104, 40], elbow2: [76, 46], hand2: [76, 60] })],
+    de_pie: [P(STAND, { elbow: [56, 29], hand: [62, 33] })],
+    sentadilla_goma: [P(STAND, { elbow: [66, 27], hand: [70, 22], band: ['kneeA', 'kneeB'] }), P(STAND, { head: [63, 17], sh: [59, 26], hip: [49, 45], knee: [64, 49], foot: [60, 63], elbow: [67, 31], hand: [72, 26], band: ['kneeA', 'kneeB'] })],
+    patada_atras: [P(STAND, { knee: [62, 52], foot: [58, 63], knee2: [60, 51], foot2: [56, 62], band: ['foot', 'foot2'] }), P(STAND, { head: [63, 10], sh: [62, 19], knee: [63, 52], foot: [60, 63], knee2: [52, 50], foot2: [44, 60], band: ['foot', 'foot2'] })],
+    patada_lateral: [
+        { front: true, head: [60, 14], sh: [60, 22], hip: [60, 42], kneeL: [52, 52], footL: [50, 63], kneeR: [68, 52], footR: [70, 63], handL: [56, 36], handR: [64, 36], band: ['footL', 'footR'], floor: true },
+        { front: true, head: [58, 14], sh: [58, 22], hip: [58, 42], kneeL: [52, 52], footL: [52, 63], kneeR: [70, 50], footR: [84, 56], handL: [54, 36], handR: [62, 36], band: ['footL', 'footR'], floor: true }],
+    sentadilla_cajon: [P(STAND, { elbow: [56, 29], hand: [62, 33], box: true }), P(STAND, { head: [61, 19], sh: [57, 27], hip: [47, 46], knee: [59, 49], foot: [60, 63], elbow: [64, 32], hand: [72, 31], box: true })],
+    zancada_apoyo: [
+        P(STAND, { hip: [60, 40], knee: [65, 51], foot: [70, 63], knee2: [53, 51], foot2: [46, 62], elbow: [69, 27], hand: [79, 31], chair: true }),
+        P(STAND, { head: [58, 19], sh: [58, 28], hip: [58, 50], knee: [70, 50], foot: [70, 63], knee2: [57, 62], foot2: [46, 62], elbow: [68, 33], hand: [79, 33], chair: true, angles: [[59.5, 57.5], [46, 59]] })],
+    press_suelo: [P(FIG_SUP, { elbow: [30, 61], hand: [30, 46], db: true }), P(FIG_SUP, { elbow: [24, 44], hand: [24, 30], db: true })],
+    curl_tumbada: [P(FIG_SUP, { elbow: [36, 60], hand: [50, 60], db: true }), P(FIG_SUP, { elbow: [36, 60], hand: [36, 46], db: true })],
+    triceps_tumbada: [P(FIG_SUP, { elbow: [24, 40], hand: [14, 46], db: true }), P(FIG_SUP, { elbow: [24, 42], hand: [24, 28], db: true })],
+    aperturas_suelo: [
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[56, 18], [56, 26], [57, 30]], armR: [[64, 18], [64, 26], [63, 30]], db: true },
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[54, 18], [42, 20], [32, 22]], armR: [[66, 18], [78, 20], [88, 22]], db: true }],
+    goma_aperturas: [
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[54, 18], [52, 26], [56, 30]], armR: [[66, 18], [68, 26], [64, 30]], bandTop: [[56, 30], [64, 30]] },
+        { top: true, head: [60, 10], sh: [60, 18], hip: [60, 44], armL: [[54, 18], [42, 18], [30, 18]], armR: [[66, 18], [78, 18], [90, 18]], bandTop: [[30, 18], [90, 18]] }]
+};
+
+function figLine(pts, cls) {
+    return `<polyline points="${pts.map(p => p.join(',')).join(' ')}" class="${cls}"/>`;
+}
+function figFrame(p) {
+    let s = '';
+    if (p.floor !== false && !p.top) s += `<rect x="0" y="64" width="120" height="4" rx="2" class="fig-mat"/>`;
+    if (p.box) s += `<rect x="33" y="49" width="19" height="15" rx="1.5" class="fig-mat"/>`;
+    if (p.chair) s += figLine([[80, 64], [80, 30]], 'fig-back') + figLine([[80, 48], [94, 48], [94, 64]], 'fig-back');
+    if (p.top) {
+        s += `<rect x="38" y="2" width="44" height="68" rx="4" class="fig-mat-top"/>`;
+        s += figLine([p.sh, p.hip], 'fig-body');
+        s += figLine([[p.hip[0] - 4, p.hip[1]], [p.hip[0] - 5, 56], [p.hip[0] - 5, 66]], 'fig-body');
+        s += figLine([[p.hip[0] + 4, p.hip[1]], [p.hip[0] + 5, 56], [p.hip[0] + 5, 66]], 'fig-body');
+        s += figLine(p.armL, 'fig-body') + figLine(p.armR, 'fig-body');
+        s += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" class="fig-head"/>`;
+        if (p.db) [p.armL[2], p.armR[2]].forEach(h => s += `<rect x="${h[0] - 3.5}" y="${h[1] - 1.8}" width="7" height="3.6" rx="1.2" class="fig-db"/>`);
+        if (p.bandTop) s += figLine(p.bandTop, 'fig-band');
+        return s;
+    }
+    if (p.front) {
+        s += figLine([p.sh, p.hip], 'fig-body');
+        s += figLine([p.hip, p.kneeL, p.footL], 'fig-body') + figLine([p.hip, p.kneeR, p.footR], 'fig-body');
+        s += figLine([p.sh, [p.sh[0] - 5, p.sh[1] + 8], p.handL], 'fig-body') + figLine([p.sh, [p.sh[0] + 5, p.sh[1] + 8], p.handR], 'fig-body');
+    } else {
+        if (p.knee2) s += figLine([p.hip, p.knee2, p.foot2], 'fig-back');
+        if (p.elbow2) s += figLine([p.sh, p.elbow2, p.hand2], 'fig-back');
+        s += figLine([p.sh, p.hip], 'fig-body');
+        s += figLine([p.hip, p.knee, p.foot], 'fig-body');
+        s += figLine([p.sh, p.elbow, p.hand], 'fig-body');
+        if (p.db) s += `<rect x="${p.hand[0] - 1.8}" y="${p.hand[1] - 3.5}" width="3.6" height="7" rx="1.2" class="fig-db"/>`;
+    }
+    s += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" class="fig-head"/>`;
+    if (p.angles) p.angles.forEach(a => s += `<text x="${a[0]}" y="${a[1]}" style="font-size:4.5px;font-weight:600;fill:#6b7280">90°</text>`);
+    if (p.band) {
+        const pt = k => k === 'kneeA' ? [p.knee[0] - 1, p.knee[1] + 3] : k === 'kneeB' ? [p.knee[0] + 2, p.knee[1] + 3] : (k === 'foot2' && !p.foot2 ? p.foot : p[k]);
+        if (p.band[0].startsWith('knee')) s += `<rect x="${p.knee[0] - 3}" y="${p.knee[1] + 1}" width="6" height="3" rx="1" class="fig-band-fill"/>`;
+        else s += figLine([pt(p.band[0]), pt(p.band[1])].map(q => [q[0], q[1] - 3]), 'fig-band');
+    }
+    return s;
+}
+function figSvg(key) {
+    const frames = FIGS[key];
+    if (!frames) return '';
+    return `<div class="flex items-center justify-center gap-1.5 mt-3">` + frames.map((f, i) =>
+        (i ? `<span class="fig-arrow">→</span>` : '') +
+        `<svg viewBox="0 0 120 72" class="fig-svg" role="img" aria-label="Posición ${i === 0 ? 'inicial' : 'final'}">${figFrame(f)}</svg>`).join('') + `</div>`;
+}
+
+
+const EX = { fisio: [
+                        ['Respiración con transverso', '10 respiraciones', 'Boca arriba, rodillas dobladas, una mano en las costillas y otra en el abdomen. Al coger aire se abren las costillas; al soltarlo, ombligo hacia dentro.', 'respira'],
+                        ['Transverso + brazos atrás', '2 x 10', 'Al soltar el aire, lleva los brazos estirados hacia atrás. Variante: estirando una goma.', 'brazos_atras'],
+                        ['Transverso + elevar una pierna', '2 x 10 cada pierna', 'Al soltar el aire, sube una rodilla doblada sin que se mueva la pelvis.', 'elev_pierna'],
+                        ['Transverso + brazo y pierna contraria', '2 x 10 cada lado', 'Al soltar el aire, brazo atrás y la pierna contraria arriba.', 'dead_bug'],
+                        ['Puente de glúteo con goma', '2 x 15', 'Goma 4 dedos por encima de las rodillas, siempre estirada. Sube la pelvis al soltar el aire.', 'puente_goma'],
+                        ['Cuadrupedia: respiración con transverso', '10', 'Manos debajo de los hombros y rodillas debajo de las caderas.', 'cuadru'],
+                        ['Cuadrupedia: elevar una pierna', '2 x 10 cada lado', 'Al soltar el aire, estira una pierna atrás sin arquear la lumbar.', 'cuadru_pierna'],
+                        ['Bird dog', '2 x 10 cada lado', 'Solo cuando el anterior te salga estable: pierna atrás y brazo contrario adelante.', 'bird_dog'],
+                        ['De pie: respiración con transverso', '10', 'Rodillas desbloqueadas, peso un poco hacia delante, pecho arriba.', 'de_pie'],
+                        ['Sentadilla con goma', '3 x 15', 'Goma 4 dedos por encima de las rodillas. Baja cogiendo aire y sube soltándolo. Peso atrás y que las rodillas no se vayan hacia dentro.', 'sentadilla_goma'],
+                        ['Patada atrás con goma en los tobillos', '3 x 12 cada pierna', 'Goma 3 dedos por encima del tobillo. La rodilla de apoyo SIEMPRE doblada. Apóyate en la pared si lo necesitas.', 'patada_atras'],
+                        ['Patada lateral en semisentadilla', '2 x 10 cada pierna', 'Alternando: al soltar el aire, peso en una pierna y patada lateral con la otra.', 'patada_lateral']
+], pierna: [
+                        ['Sentadilla a cajón o banco', '3 x 10', 'Cajón o banco detrás. Coge aire y baja despacio hasta rozarlo con el glúteo; activa el transverso (ombligo hacia dentro) y sube soltando el aire. Peso en los talones y rodillas en línea con los pies.', 'sentadilla_cajon'],
+                        ['Zancada estática con apoyo', '2 x 8 cada pierna', 'Sin moverte del sitio: un pie delante y otro detrás, con una mano en una silla o en la pared. Baja en vertical hasta que las dos rodillas queden a 90º (la de delante encima del tobillo) y sube soltando el aire con el transverso activo.', 'zancada_apoyo'],
+                        ['Patada de glúteo en polea (o con goma)', '3 x 12 cada pierna', 'Con muy poco peso, de pie y agarrada a la máquina. Rodilla de apoyo un poco doblada; aprieta el glúteo y mantén el transverso activo para que la pelvis y la lumbar no se muevan. Si no hay polea, hazla con la goma en los tobillos.', 'patada_atras']
+], torso1: [
+                        ['Jalón al pecho unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'Sentada con los muslos bien sujetos. Transverso activo antes de tirar y tronco quieto, sin girar · RIR 3 · 1\'30"'],
+                        ['Remo en máquina con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho pegado al apoyo; tira con los codos sin arquear la lumbar · RIR 3 · 2\''],
+                        ['Press horizontal agarre neutro en máquina', '1ª 10-12 / 2ª-3ª 12-14', 'Espalda apoyada y asiento a la altura del pecho. Empuja soltando el aire · RIR 3 · 2\''],
+                        ['Elevaciones laterales sentada con respaldo', '3 x 12', 'Peso ligero, sin pasar de la altura del hombro · RIR 3 · 1\'30"'],
+                        ['Curl de bíceps en polea, sentada', '1ª 8-10 / 2ª-3ª 10-12', 'En lugar del curl bayesian de pie. Espalda apoyada y codos quietos · RIR 3 · 2\''],
+                        ['Extensión de tríceps en polea alta, barra recta', '3 x 15', 'Tronco recto, abdomen activo y codos pegados al cuerpo · RIR 3 · 1\'30"']
+], torso2: [
+                        ['Press plano en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'Espalda apoyada y pies en el suelo, sin arquear la lumbar · RIR 3 · 2\''],
+                        ['Remo en T con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho pegado al apoyo todo el rato · RIR 3 · 2\''],
+                        ['Jalón al pecho prono', '1ª 10-12 / 2ª-3ª 12-14', 'Sin balancear el tronco · RIR 3 · 1\'30"'],
+                        ['Elevaciones frontales sentada', '2 x 12', 'En lugar del press militar: hasta la altura del hombro, con respaldo · RIR 3 · 2\''],
+                        ['Curl predicador en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho apoyado en el soporte · RIR 3 · 2\'']
+] };
+const BLOCKS = {
+  cardio: { name: 'Cardio: caminar', c: 'var(--cardio)', meta: '2-3 paseos · 30-40 min', note: 'Ritmo cómodo, pudiendo hablar. No pases más de 45-60 min seguidos sentada.', walks: 3 },
+  paseo: { name: 'Paseo suave', c: 'var(--rest)', meta: '1-2 paseos · 30 min', note: 'Día de descanso: camina tranquila y nada más. Si la fisio te pide la rutina todos los días, haz solo las respiraciones.', walks: 2 },
+  fisio: { name: 'Rutina de la fisio', c: 'var(--sage)', meta: '20-25 min', note: 'Activación en el suelo y de pie. Hazla con calma, cuidando la respiración.', list: 'fisio' },
+  pierna: { name: 'Pierna', c: 'var(--leg)', meta: '30-40 min', note: 'Después de la fisio, que ya te deja activada. Poco peso y RIR 3-4.', list: 'pierna', kg: true },
+  torso1: { name: 'Torso 1 (rutina de Marta)', c: 'var(--top)', meta: '40 min', note: 'Calienta 5 min en cinta o bici. Máquinas bien reguladas, espalda apoyada y transverso activo. Poco peso: RIR 3.', list: 'torso1', kg: true },
+  torso2: { name: 'Torso 2 (rutina de Marta)', c: 'var(--top)', meta: '40 min', note: 'Calienta 5 min en cinta o bici. Máquinas bien reguladas, espalda apoyada y transverso activo. Poco peso: RIR 3.', list: 'torso2', kg: true }
+};
+const WEEK = [
+  { wd: 'Lun', name: 'Pierna', c: 'var(--leg)', blocks: ['cardio', 'fisio', 'pierna'], note: 'Gimnasio: pierna. Sentadilla a cajón, zancada estática y patada de glúteo.' },
+  { wd: 'Mar', name: 'Torso 1', c: 'var(--top)', blocks: ['cardio', 'fisio', 'torso1'], note: 'Gimnasio: tren superior en máquinas, primer día de Marta.' },
+  { wd: 'Mié', name: 'Cardio', c: 'var(--cardio)', blocks: ['cardio', 'fisio'], note: 'Sin gimnasio: paseos y rutina de la fisio.' },
+  { wd: 'Jue', name: 'Pierna', c: 'var(--leg)', blocks: ['cardio', 'fisio', 'pierna'], note: 'Gimnasio: pierna, igual que el día 1.' },
+  { wd: 'Vie', name: 'Torso 2', c: 'var(--top)', blocks: ['cardio', 'fisio', 'torso2'], note: 'Gimnasio: tren superior en máquinas, segundo día de Marta.' },
+  { wd: 'Sáb', name: 'Cardio', c: 'var(--cardio)', blocks: ['cardio', 'fisio'], note: 'Sin gimnasio: paseos y rutina de la fisio.' },
+  { wd: 'Dom', name: 'Descanso', short: 'Libre', c: 'var(--rest)', blocks: ['paseo'], note: 'Descanso: el cuerpo también se recupera y se fortalece al descansar.' }
+];
+const KEY = 'entreno_semana_v1';
+let st = { done: {}, kg: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = { done: s.done || {}, kg: s.kg || {} }; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const now = new Date();
+const todayIdx = (now.getDay() + 6) % 7;
+// fecha real de cada día de esta semana (lunes a domingo)
+const dateOf = i => { const d = new Date(now); d.setDate(d.getDate() - todayIdx + i); return d; };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let sel = todayIdx, openFisio = false;
+const doneSet = i => (st.done[dkey(dateOf(i))] ||= []);
+function count(i) {
+  let tot = 0, ok = 0; const ds = st.done[dkey(dateOf(i))] || [];
+  WEEK[i].blocks.forEach(b => { const B = BLOCKS[b]; const ids = B.walks ? Array.from({ length: B.walks }, (_, k) => `${b}-w${k}`) : EX[B.list].map((_, k) => `${b}-${k}`); tot += ids.length; ok += ids.filter(x => ds.includes(x)).length; });
+  return [ok, tot];
+}
+function renderWeek() {
+  document.getElementById('week').innerHTML = WEEK.map((d, i) => `<button class="dbtn ${i === sel ? 'on' : ''}" style="--c:${d.c}" data-i="${i}" aria-pressed="${i === sel}">${i === todayIdx ? '<span class="today">Hoy</span>' : ''}<b>Día ${i + 1}</b><small>${d.wd}</small><i></i><span class="lbl">${d.short || d.name}</span></button>`).join('');
+}
+function exHtml(b, B, i) {
+  const ds = doneSet(i);
+  if (B.walks) return `<div class="walks">${Array.from({ length: B.walks }, (_, k) => { const id = `${b}-w${k}`; const on = ds.includes(id); return `<button class="walk ${on ? 'done' : ''}" data-id="${id}" aria-pressed="${on}">${on ? '✓ ' : ''}Paseo ${k + 1}</button>`; }).join('')}</div>`;
+  return EX[B.list].map(([n, s, d, f], k) => {
+    const id = `${b}-${k}`, on = ds.includes(id), kgid = `${B.list}-${k}`;
+    return `<div class="ex ${on ? 'done' : ''}"><div class="exrow"><button class="chk ${on ? 'done' : ''}" data-id="${id}" aria-pressed="${on}" aria-label="Hecho: ${esc(n)}">${on ? '✓' : ''}</button><div class="t"><div class="n">${esc(n)}</div><div class="s">${esc(s)}</div>${d ? `<div class="d">${esc(d)}</div>` : ''}</div>${B.kg ? `<input class="kg" inputmode="decimal" placeholder="kg" aria-label="Peso usado" data-kg="${kgid}" value="${esc(st.kg[kgid] || '')}">` : ''}</div>${f ? figSvg(f) : ''}</div>`;
+  }).join('');
+}
+function render() {
+  renderWeek();
+  const d = WEEK[sel], date = dateOf(sel);
+  document.getElementById('dtitle').textContent = `Día ${sel + 1} · ${d.name}`;
+  const [ok, tot] = count(sel);
+  document.getElementById('dprog').textContent = `${date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })} · ${ok} de ${tot} hechos`;
+  document.getElementById('dnote').textContent = d.note;
+  const gym = d.blocks.some(b => BLOCKS[b].kg);
+  document.getElementById('blocks').innerHTML = d.blocks.map(b => { const B = BLOCKS[b]; const head = `<h3>${B.name}<em>${B.meta}</em></h3><p class="bnote">${B.note}</p>`;
+    if (b === 'fisio') return `<details class="block" style="--c:${B.c}" ${gym && !openFisio ? '' : 'open'}><summary>${head}<span class="more">${EX.fisio.length} ejercicios · toca para ver u ocultar</span></summary>${exHtml(b, B, sel)}</details>`;
+    return `<section class="block" style="--c:${B.c}">${head}${exHtml(b, B, sel)}</section>`; }).join('');
+  const det = document.querySelector('details.block'); if (det) det.addEventListener('toggle', () => { openFisio = det.open; });
+}
+document.addEventListener('click', e => {
+  const db = e.target.closest('.dbtn'); if (db) { sel = +db.dataset.i; openFisio = false; render(); return; }
+  const c = e.target.closest('[data-id]'); if (!c) return;
+  const ds = doneSet(sel), id = c.dataset.id, j = ds.indexOf(id);
+  j < 0 ? ds.push(id) : ds.splice(j, 1); save(); render();
+});
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.kg; if (k) { st.kg[k] = e.target.value.trim(); save(); } });
+render();
+}
+</script>
+</body>
+</html>
