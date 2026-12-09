@@ -62,10 +62,6 @@
                     <i data-lucide="shield-check" class="w-4 h-4 hidden sm:block"></i>
                     <span>Semáforo</span>
                 </button>
-                <button onclick="switchTab('training')" id="tab-training" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-1 sm:px-4 py-2 rounded-xl text-[13px] sm:text-sm font-medium text-sage-600 hover:text-sage-900 transition-all">
-                    <i data-lucide="dumbbell" class="w-4 h-4 hidden sm:block"></i>
-                    <span>Entreno</span>
-                </button>
             </nav>
         </div>
     </header>
@@ -192,7 +188,7 @@
                         </div>
                         <div>
                             <h2 class="text-base font-bold text-sage-900">Registro diario</h2>
-                            <p id="log-count" class="text-xs text-sage-500">Comidas, pasos, entreno y peso de cada día</p>
+                            <p id="log-count" class="text-xs text-sage-500">Comidas, pasos y peso de cada día</p>
                         </div>
                     </div>
                     <button onclick="downloadLogCsv()" class="px-3 py-2 rounded-xl border border-sage-200 text-sage-800 bg-white hover:bg-sage-50 text-xs font-semibold flex items-center gap-1.5">
@@ -312,41 +308,6 @@
             </div>
         </div>
 
-        <!-- VISTA 4: ENTRENAMIENTO -->
-        <div id="view-training" class="hidden space-y-5">
-            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-sand-200 card-shadow space-y-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
-                        <i data-lucide="dumbbell" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-base font-bold text-sage-900">Plan de readaptación</h2>
-                        <p class="text-xs text-sage-500">Avanza de fase solo con el visto bueno de tu médico o fisio. Las fechas son orientativas: manda cómo te encuentras.</p>
-                    </div>
-                </div>
-                <div id="training-phases" class="grid grid-cols-4 gap-1 bg-sand-100 p-1 rounded-2xl"></div>
-                <p id="training-phase-info" class="text-xs sm:text-sm text-sage-600 leading-relaxed"></p>
-                <div id="training-days" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
-            </div>
-
-            <div id="training-content" class="space-y-3"></div>
-
-            <div class="bg-sand-100 rounded-2xl p-4 flex items-start gap-3 border border-sand-200">
-                <i data-lucide="info" class="w-5 h-5 text-sand-600 shrink-0 mt-0.5"></i>
-                <div class="text-xs sm:text-sm text-sage-800 space-y-1">
-                    <p class="font-semibold">Reglas de todas las sesiones</p>
-                    <p class="text-sage-600">Espalda neutra y apoyada; nada de doblar, girar ni cargar peso sobre los hombros. Sin llegar al fallo: RIR = repeticiones que te quedan en reserva. Molestia máxima 2-3 sobre 10, y que al día siguiente no estés peor; si lo estás, repite la semana anterior. Coge y deja las mancuernas flexionando caderas y rodillas.</p>
-                </div>
-            </div>
-
-            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-start gap-3">
-                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
-                <div class="text-xs sm:text-sm text-rose-900 space-y-1">
-                    <p class="font-semibold">Para y avisa a tu médico si notas</p>
-                    <p class="text-rose-800">Dolor que baja por la pierna, hormigueo, entumecimiento o pérdida de fuerza; cambios al orinar o adormecimiento en la zona genital (urgencia); fiebre; o dolor que va a más cada semana o te despierta por la noche.</p>
-                </div>
-            </div>
-        </div>
     </main>
 
     <!-- Footer discreto -->
@@ -667,7 +628,7 @@
         }
 
         function switchTab(tabName) {
-            const views = ['planner', 'summary', 'log', 'guide', 'training'];
+            const views = ['planner', 'summary', 'log', 'guide'];
             views.forEach(v => {
                 const viewEl = document.getElementById(`view-${v}`);
                 const tabEl = document.getElementById(`tab-${v}`);
@@ -682,9 +643,6 @@
 
             if (tabName === 'summary') {
                 renderSummary();
-            }
-            if (tabName === 'training') {
-                renderTraining();
             }
             if (tabName === 'log') {
                 syncLog();
@@ -1506,9 +1464,9 @@ function figSvg(key) {
             const countEl = document.getElementById('log-count');
             if (countEl) countEl.textContent = days.length
                 ? `${days.length} ${days.length === 1 ? 'día guardado' : 'días guardados'} · desde el ${formatDay(days[days.length - 1])}`
-                : 'Comidas, pasos, entreno y peso de cada día';
+                : 'Comidas, pasos y peso de cada día';
             if (!days.length) {
-                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Todavía no hay nada registrado. Marca las comidas como hechas o no cumplidas, los ejercicios del entreno, los pasos o el peso y aparecerán aquí, día a día y con su fecha.</p>`;
+                container.innerHTML = `<p class="text-xs sm:text-sm text-sage-600">Todavía no hay nada registrado. Marca las comidas como hechas o no cumplidas, los pasos o el peso y aparecerán aquí, día a día y con su fecha.</p>`;
                 return;
             }
             let lastMonth = '';
@@ -1676,7 +1634,6 @@ function figSvg(key) {
             renderWeight();
             renderSteps();
             renderMeals();
-            if (!document.getElementById('view-training').classList.contains('hidden')) renderTraining();
             if (!document.getElementById('view-summary').classList.contains('hidden')) {
                 renderSummary();
                 lucide.createIcons();

@@ -1,6 +1,6 @@
 // Service worker de Plan Cristina: guarda la app para usarla sin conexión.
 // Al cambiar cualquier archivo de la app, sube el número de versión para que los móviles se actualicen.
-const CACHE = 'plan-cristina-v9';
+const CACHE = 'plan-cristina-v10';
 const ASSETS = [
   './',
   './index.html',
