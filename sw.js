@@ -1,6 +1,6 @@
 // Service worker de Plan Cristina: guarda la app para usarla sin conexión.
 // Al cambiar cualquier archivo de la app, sube el número de versión para que los móviles se actualicen.
-const CACHE = 'plan-cristina-v10';
+const CACHE = 'plan-cristina-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -8,11 +8,8 @@ const ASSETS = [
   './manifest.webmanifest',
   './css/app.css',
   './vendor/lucide-1.88.0-iconos.js',
-  './fonts/inter-latin-300-normal.woff2',
-  './fonts/inter-latin-400-normal.woff2',
-  './fonts/inter-latin-500-normal.woff2',
-  './fonts/inter-latin-600-normal.woff2',
-  './fonts/inter-latin-700-normal.woff2',
+  './fonts/quicksand-variable.ttf',
+  './fonts/yesteryear-regular.ttf',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
