@@ -96,6 +96,8 @@ const FIGS = {
     patada_lateral: [
         { front: true, head: [60, 14], sh: [60, 22], hip: [60, 42], kneeL: [52, 52], footL: [50, 63], kneeR: [68, 52], footR: [70, 63], handL: [56, 36], handR: [64, 36], band: ['footL', 'footR'], floor: true },
         { front: true, head: [58, 14], sh: [58, 22], hip: [58, 42], kneeL: [52, 52], footL: [52, 63], kneeR: [70, 50], footR: [84, 56], handL: [54, 36], handR: [62, 36], band: ['footL', 'footR'], floor: true }],
+    patada_cuadru: [P(QUAD, { knee2: [24, 47], foot2: [6, 61], anklew: 'foot2' }), P(QUAD, { knee2: [24, 32], foot2: [6, 32], anklew: 'foot2' })],
+    iso_pared: [{ front: true, head: [56, 12], sh: [56, 20], hip: [56, 40], kneeL: [52, 51], footL: [51, 63], kneeR: [66, 46], footR: [66, 57], handL: [50, 33], handR: [62, 33], wall: 84, ball: [75, 45, 8], floor: true }],
     sentadilla_cajon: [P(STAND, { elbow: [56, 29], hand: [62, 33], box: true }), P(STAND, { head: [61, 19], sh: [57, 27], hip: [47, 46], knee: [59, 49], foot: [60, 63], elbow: [64, 32], hand: [72, 31], box: true })],
     zancada_apoyo: [
         P(STAND, { hip: [60, 40], knee: [65, 51], foot: [70, 63], knee2: [53, 51], foot2: [46, 62], elbow: [69, 27], hand: [79, 31], chair: true }),
@@ -119,6 +121,7 @@ function figFrame(p) {
     if (p.floor !== false && !p.top) s += `<rect x="0" y="64" width="120" height="4" rx="2" class="fig-mat"/>`;
     if (p.box) s += `<rect x="33" y="49" width="19" height="15" rx="1.5" class="fig-mat"/>`;
     if (p.chair) s += figLine([[80, 64], [80, 30]], 'fig-back') + figLine([[80, 48], [94, 48], [94, 64]], 'fig-back');
+    if (p.wall) s += figLine([[p.wall, 64], [p.wall, 4]], 'fig-back');
     if (p.top) {
         s += `<rect x="38" y="2" width="44" height="68" rx="4" class="fig-mat-top"/>`;
         s += figLine([p.sh, p.hip], 'fig-body');
@@ -143,6 +146,8 @@ function figFrame(p) {
         if (p.db) s += `<rect x="${p.hand[0] - 1.8}" y="${p.hand[1] - 3.5}" width="3.6" height="7" rx="1.2" class="fig-db"/>`;
     }
     s += `<circle cx="${p.head[0]}" cy="${p.head[1]}" r="5.5" class="fig-head"/>`;
+    if (p.ball) s += `<circle cx="${p.ball[0]}" cy="${p.ball[1]}" r="${p.ball[2]}" class="fig-mat" style="opacity:.85"/>`;
+    if (p.anklew) { const a = p[p.anklew]; s += `<rect x="${a[0] - 3.5}" y="${a[1] - 3}" width="7" height="4.5" rx="1.5" class="fig-db"/>`; }
     if (p.angles) p.angles.forEach(a => s += `<text x="${a[0]}" y="${a[1]}" style="font-size:4.5px;font-weight:600;fill:#6b7280">90°</text>`);
     if (p.band) {
         const pt = k => k === 'kneeA' ? [p.knee[0] - 1, p.knee[1] + 3] : k === 'kneeB' ? [p.knee[0] + 2, p.knee[1] + 3] : (k === 'foot2' && !p.foot2 ? p.foot : p[k]);
@@ -176,7 +181,9 @@ const EX = { fisio: [
 ], pierna: [
                         ['Sentadilla a cajón o banco', '3 x 10', 'Cajón o banco detrás. Coge aire y baja despacio hasta rozarlo con el glúteo; activa el transverso (ombligo hacia dentro) y sube soltando el aire. Peso en los talones y rodillas en línea con los pies.', 'sentadilla_cajon'],
                         ['Zancada estática con apoyo', '2 x 8 cada pierna', 'Sin moverte del sitio: un pie delante y otro detrás, con una mano en una silla o en la pared. Baja en vertical hasta que las dos rodillas queden a 90º (la de delante encima del tobillo) y sube soltando el aire con el transverso activo.', 'zancada_apoyo'],
-                        ['Patada de glúteo en polea (o con goma)', '3 x 12 cada pierna', 'Con muy poco peso, de pie y agarrada a la máquina. Rodilla de apoyo un poco doblada; aprieta el glúteo y mantén el transverso activo para que la pelvis y la lumbar no se muevan. Si no hay polea, hazla con la goma en los tobillos.', 'patada_atras']
+                        ['Patada de glúteo en polea (o con goma)', '3 x 12 cada pierna', 'Con muy poco peso, de pie y agarrada a la máquina. Rodilla de apoyo un poco doblada; aprieta el glúteo y mantén el transverso activo para que la pelvis y la lumbar no se muevan. Si no hay polea, hazla con la goma en los tobillos.', 'patada_atras'],
+                        ['Patada de glúteo en cuadrupedia con tobilleras', '3 x 12 cada pierna', 'En el suelo, manos debajo de los hombros y rodillas debajo de las caderas. Empuja el suelo con las manos para activar las escápulas (que no se hundan) y mete el ombligo. Estira del todo una pierna hacia atrás con la punta del pie en el suelo. Al soltar el aire, súbela estirada, sin doblar la rodilla, solo hasta la altura de la cadera, y bájala despacio hasta rozar el suelo. Sin arquear la lumbar ni girar la pelvis. Tobillera ligera.', 'patada_cuadru'],
+                        ['Abducción isométrica de cadera contra la pared con fitball', '3 x 20-30 seg cada lado', 'De pie, de lado a la pared, con el fitball entre la pared y la parte de fuera de la rodilla (pierna doblada y pie sin apoyar). Empuja el balón hacia la pared con la rodilla y aguanta sin moverte, respirando, con el transverso activo y la cadera recta. La pierna de apoyo, con la rodilla un poco doblada, también trabaja el glúteo medio. Puedes apoyar una mano en la pared.', 'iso_pared']
 ], torso1: [
                         ['Jalón al pecho unilateral', '1ª 10-12 / 2ª-3ª 12-14', 'Sentada con los muslos bien sujetos. Transverso activo antes de tirar y tronco quieto, sin girar · RIR 3 · 1\'30"'],
                         ['Remo en máquina con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho pegado al apoyo; tira con los codos sin arquear la lumbar · RIR 3 · 2\''],
@@ -186,10 +193,11 @@ const EX = { fisio: [
                         ['Extensión de tríceps en polea alta, barra recta', '3 x 15', 'Tronco recto, abdomen activo y codos pegados al cuerpo · RIR 3 · 1\'30"']
 ], torso2: [
                         ['Press plano en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'Espalda apoyada y pies en el suelo, sin arquear la lumbar · RIR 3 · 2\''],
-                        ['Remo en T con apoyo en el pecho', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho pegado al apoyo todo el rato · RIR 3 · 2\''],
+                        ['Remo en polea baja con agarre neutro (triángulo)', '1ª 8-10 / 2ª-3ª 10-12', 'Sentada, pies en la plataforma y rodillas algo dobladas. Espalda recta y transverso activo: el tronco no se mueve, tira con los codos pegados hacia el ombligo soltando el aire y vuelve despacio sin redondear la espalda · RIR 3 · 2\''],
                         ['Jalón al pecho prono', '1ª 10-12 / 2ª-3ª 12-14', 'Sin balancear el tronco · RIR 3 · 1\'30"'],
                         ['Elevaciones frontales sentada', '2 x 12', 'En lugar del press militar: hasta la altura del hombro, con respaldo · RIR 3 · 2\''],
-                        ['Curl predicador en máquina', '1ª 8-10 / 2ª-3ª 10-12', 'Pecho apoyado en el soporte · RIR 3 · 2\'']
+                        ['Curl en banco Scott con barra Z (o mancuerna a una mano)', '1ª 8-10 / 2ª-3ª 10-12', 'Ajusta el asiento para que la axila quede apoyada en el borde del cojín y el pecho pegado a él. Sube soltando el aire y baja despacio, sin bloquear el codo abajo. Poco peso: si la barra sola pesa demasiado, hazlo con una mancuerna a una mano · RIR 3 · 2\''],
+                        ['Apertura en contractora invertida (deltoides posterior)', '2 x 12-15', 'Sentada mirando al respaldo, pecho apoyado y asiento con las asas a la altura del hombro. Brazos casi estirados: abre hacia atrás hasta la línea de los hombros, sin encogerlos. Muy poco peso · RIR 3 · 1\'30"']
 ] };
 const BLOCKS = {
   cardio: { name: 'Cardio: caminar', c: 'var(--cardio)', meta: '2-3 paseos · 30-40 min', note: 'Ritmo cómodo, pudiendo hablar. No pases más de 45-60 min seguidos sentada.', walks: 3 },
@@ -200,7 +208,7 @@ const BLOCKS = {
   torso2: { name: 'Torso 2 (rutina de Marta)', c: 'var(--top)', meta: '40 min', note: 'Calienta 5 min en cinta o bici. Máquinas bien reguladas, espalda apoyada y transverso activo. Poco peso: RIR 3.', list: 'torso2', kg: true }
 };
 const WEEK = [
-  { wd: 'Lun', name: 'Pierna', c: 'var(--leg)', blocks: ['cardio', 'fisio', 'pierna'], note: 'Gimnasio: pierna. Sentadilla a cajón, zancada estática y patada de glúteo.' },
+  { wd: 'Lun', name: 'Pierna', c: 'var(--leg)', blocks: ['cardio', 'fisio', 'pierna'], note: 'Gimnasio: pierna. Sentadilla a cajón, zancada estática, patadas de glúteo e isométrico con fitball.' },
   { wd: 'Mar', name: 'Torso 1', c: 'var(--top)', blocks: ['cardio', 'fisio', 'torso1'], note: 'Gimnasio: tren superior en máquinas, primer día de Marta.' },
   { wd: 'Mié', name: 'Cardio', c: 'var(--cardio)', blocks: ['cardio', 'fisio'], note: 'Sin gimnasio: paseos y rutina de la fisio.' },
   { wd: 'Jue', name: 'Pierna', c: 'var(--leg)', blocks: ['cardio', 'fisio', 'pierna'], note: 'Gimnasio: pierna, igual que el día 1.' },
