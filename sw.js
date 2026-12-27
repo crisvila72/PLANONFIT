@@ -1,13 +1,14 @@
 // Service worker de Plan Cristina: guarda la app para usarla sin conexión.
 // Al cambiar cualquier archivo de la app, sube el número de versión para que los móviles se actualicen.
-const CACHE = 'plan-cristina-v11';
+// Si cambian css o iconos, sube también el ?v= aquí y en index.html: así la primera visita ya los trae nuevos.
+const CACHE = 'plan-cristina-v11b';
 const ASSETS = [
   './',
   './index.html',
   './entreno/',
   './manifest.webmanifest',
-  './css/app.css',
-  './vendor/lucide-1.88.0-iconos.js',
+  './css/app.css?v=11',
+  './vendor/lucide-1.88.0-iconos.js?v=11',
   './fonts/quicksand-variable.ttf',
   './fonts/yesteryear-regular.ttf',
   './icons/icon-192.png',
@@ -17,7 +18,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
